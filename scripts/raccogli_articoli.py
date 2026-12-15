@@ -86,7 +86,7 @@ TEMI = {
 
 # Argomenti da escludere (cronaca nera, politica, sport). Un articolo viene scartato se
 # queste parole pesano almeno quanto quelle turistiche.
-ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\b", r"spaccio",
+ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\b", r"spaccio",r"ferit[aeio] \b", r"denunc",
            r"drog[ah]", r"mafi", r"carabinier", r"polizia", r"procura", r"indagat", r"indagin",
            r"condann", r"process[oi]\b", r"sequestr", r"incident", r"ferit[oia]\b", r"aggredit",
            r"aggression", r"violenz", r"truff", r"spar[ao]\b", r"sparatori", r"incendi",
