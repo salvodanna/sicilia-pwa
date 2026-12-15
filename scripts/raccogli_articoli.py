@@ -93,7 +93,7 @@ ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\
            r"annegat", r"scompars", r"tribunale", r"giudice", r"consiglio comunale", r"giunta",
            r"elezion", r"assessor", r"deputat", r"partito", r"calcio\b", r"serie [abcd]\b",
            r"campionato", r"allenator", r"rosanero", r"rossazzurr", r"maltempo", r"allerta",
-           r"fc\b", r"volley", r"basket", r"derby", r"tifos"]
+           r"fc\b", r"volley", r"basket", r"derby", r"tifos", r"ospedal"]
 
 # Province e località principali (dall'elenco di Rassegna Sicilia, ridotto)
 PROVINCE = {
