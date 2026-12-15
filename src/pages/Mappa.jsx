@@ -89,7 +89,7 @@ export default function Mappa() {
           minZoom={6}
           maxBounds={LIMITI}
           maxBoundsViscosity={0.8}
-          scrollWheelZoom={false}
+          scrollWheelZoom={true}
           className="mappa"
         >
           <TileLayer
