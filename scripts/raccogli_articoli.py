@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -90,7 +91,8 @@ ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\
            r"aggression", r"violenz", r"truff", r"spar[ao]\b", r"sparatori", r"incendi",
            r"annegat", r"scompars", r"tribunale", r"giudice", r"consiglio comunale", r"giunta",
            r"elezion", r"assessor", r"deputat", r"partito", r"calcio\b", r"serie [abcd]\b",
-           r"campionato", r"allenator", r"rosanero", r"rossazzurr", r"maltempo", r"allerta"]
+           r"campionato", r"allenator", r"rosanero", r"rossazzurr", r"maltempo", r"allerta",
+           r"fc\b", r"volley", r"basket", r"derby", r"tifos"]
 
 # Province e località principali (dall'elenco di Rassegna Sicilia, ridotto)
 PROVINCE = {
@@ -249,6 +251,103 @@ def classifica(a):
     return a
 
 
+# ---------------------------------------------------------------------------
+# Geolocalizzazione: il comune (o la località) citato nell'articolo -> coordinate.
+# Elenco dei 391 comuni e delle località turistiche in scripts/comuni_sicilia.json.
+# ---------------------------------------------------------------------------
+# Comuni il cui nome è anche un cognome o una parola comune (Ficarra e Picone, il pittore
+# Ribera, il Castello Maniace, "Noto per..."): valgono solo se preceduti da "a", "in", "per",
+# "tra", "fra", "verso" (es. "a Ribera") oppure all'inizio del titolo seguiti da virgola o
+# due punti (es. "Noto, la Cattedrale..."). Si possono aggiungere altri nomi.
+SERVE_CONTESTO = {
+    "Alì", "Alia", "Aragona", "Burgio", "Butera", "Cammarata", "Capizzi", "Cassaro", "Cerami",
+    "Cerda", "Delia", "Falcone", "Ficarra", "Floresta", "Furnari", "Gaggi", "Giuliana", "Graniti",
+    "Gratteri", "Grotte", "Itala", "Leni", "Limina", "Longi", "Malfa", "Maniace", "Mazzarino",
+    "Merì", "Milena", "Milo", "Mirto", "Naso", "Noto", "Oliveri", "Pagliara", "Patti", "Petrosino",
+    "Poggioreale", "Pollina", "Ribera", "Sciara", "Sinagra", "Spadafora", "Sutera", "Torretta",
+    "Valverde", "Vicari", "Villarosa", "Vita", "Vittoria",
+}
+# Frasi da ignorare prima di cercare i luoghi (non indicano dove si svolge la notizia)
+NON_LUOGHI = re.compile(r"Tomasi di Lampedusa|Messina Denaro|[Aa]eroporto Falcone")
+
+with open(os.path.join(CARTELLA, "comuni_sicilia.json"), encoding="utf-8") as _f:
+    _GEO = json.load(_f)
+_COMUNI = {c["nome"]: c for c in _GEO["comuni"]}
+LUOGHI = {}      # nome scritto nel testo -> {luogo, comune, provincia, lat, lon}
+_CONTESTO = set()
+
+
+def _senza_accenti(s):
+    return "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
+
+
+def _aggiungi(nome, comune, lat, lon, contesto):
+    voce = {"luogo": nome, "comune": comune["nome"], "provincia": comune["provincia"],
+            "lat": lat, "lon": lon}
+    varianti = {nome}
+    if nome[-1] in "àèéìòù":                     # Paternò -> Paterno' e Paterno
+        varianti |= {nome[:-1] + _senza_accenti(nome[-1]) + "'", _senza_accenti(nome)}
+    for v in varianti:
+        LUOGHI[v] = voce
+        if contesto:
+            _CONTESTO.add(v)
+
+
+for _c in _GEO["comuni"]:
+    _aggiungi(_c["nome"], _c, _c["lat"], _c["lon"], _c["nome"] in SERVE_CONTESTO)
+for _l in _GEO["localita"]:
+    _c = _COMUNI[_l["comune"]]
+    _aggiungi(_l["nome"], _c, _l.get("lat", _c["lat"]), _l.get("lon", _c["lon"]), _l.get("contesto", False))
+
+
+def _alternativa(nomi):
+    # i nomi più lunghi prima: "Santa Domenica Vittoria" deve vincere su "Vittoria"
+    return "|".join(re.escape(n) for n in sorted(nomi, key=len, reverse=True))
+
+
+# Le maiuscole contano: "Noto" è un comune, "noto" un aggettivo
+R_LUOGHI = re.compile(r"(?<![\w'])(" + _alternativa(set(LUOGHI) - _CONTESTO) + r")(?!\w)")
+R_LUOGHI_CONTESTO = re.compile(r"(?i:\b(?:a|ad|in|per|tra|fra|verso))\s+("
+                               + _alternativa(_CONTESTO) + r")(?!\w)"
+                               + r"|^\s*(" + _alternativa(_CONTESTO) + r")\s*[,:–—-]")
+
+
+PRIMA_MAIUSCOLA = re.compile(r"\b([A-ZÀ-Ý][\w']*)[ \t]+$")
+# parole con la maiuscola che non fanno parte del nome del luogo ("Le Isole Eolie", "A Noto")
+PAROLINE = set("""le la il lo gli i l' un una uno a ad in da di per tra fra su con al allo alla ai agli
+    alle dal dallo dalla dai dagli dalle del dello della dei degli delle nel nello nella nei negli
+    nelle sul sullo sulla sui sugli sulle e ed anche ma ecco verso oggi domani tutta tutto""".split())
+
+
+def trova_luogo(titolo, desc):
+    """Il luogo più citato (il titolo vale 3 volte la descrizione), o None."""
+    punti = Counter()
+    for testo, peso in ((titolo, 3), (desc, 1)):
+        testo = NON_LUOGHI.sub(" ", testo.replace("’", "'").replace("‘", "'"))
+        for r in (R_LUOGHI, R_LUOGHI_CONTESTO):
+            for m in r.finditer(testo):
+                # parte di un nome più lungo ("San Gavino Monreale", "Teatro Vittoria")? si salta
+                prima = PRIMA_MAIUSCOLA.search(testo, 0, m.start())
+                if r is R_LUOGHI and prima and prima.group(1).lower() not in PAROLINE:
+                    continue
+                nome = m.group(1) or m.group(2)
+                punti[LUOGHI[nome]["luogo"]] += peso
+    if not punti:
+        return None
+    migliore = max(punti, key=punti.get)          # a parità vince il primo trovato
+    return next(v for v in LUOGHI.values() if v["luogo"] == migliore)
+
+
+def geolocalizza(a):
+    for k in ("luogo", "comune", "lat", "lon"):
+        a.pop(k, None)
+    luogo = trova_luogo(a["titolo"], a.get("desc", ""))
+    if luogo:
+        a.update({k: luogo[k] for k in ("luogo", "comune", "lat", "lon")})
+        a["provincia"] = luogo["provincia"]
+    return a
+
+
 def parole(t):
     return {w for w in re.findall(r"\w+", t.lower()) if len(w) > 3}
 
@@ -316,6 +415,10 @@ def main():
     tutti = [a for a in tutti if a["data"] >= limite]
     tutti.sort(key=lambda a: a["data"], reverse=True)
     tutti = togli_doppioni(tutti)[:MASSIMO_ARTICOLI]
+    # Il luogo si ricalcola per tutti, così le correzioni all'elenco valgono anche per i vecchi articoli
+    for a in tutti:
+        geolocalizza(a)
+    print(f"con un luogo sulla mappa: {sum(1 for a in tutti if 'lat' in a)} su {len(tutti)}")
 
     senza_img = [a for a in tutti if not a.get("img") and not a.get("img_cercata")][:MAX_IMMAGINI_PER_GIRO]
     with ThreadPoolExecutor(8) as ex:

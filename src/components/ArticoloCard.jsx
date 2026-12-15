@@ -27,7 +27,7 @@ const ICONE = {
 }
 
 export default function ArticoloCard({ articolo }) {
-  const { titolo, link, fonte, data, desc, img, tema, provincia } = articolo
+  const { titolo, link, fonte, data, desc, img, tema, provincia, luogo } = articolo
   const [immagineRotta, setImmagineRotta] = useState(false)
 
   return (
@@ -51,7 +51,11 @@ export default function ArticoloCard({ articolo }) {
       <div className="card-body d-flex flex-column">
         <div className="d-flex flex-wrap gap-1 mb-2">
           <span className="badge badge-subtle theme-primary">{tema}</span>
-          {provincia !== 'Sicilia' && <span className="badge">{provincia}</span>}
+          {luogo ? (
+            <span className="badge">📍 {luogo}</span>
+          ) : (
+            provincia !== 'Sicilia' && <span className="badge">{provincia}</span>
+          )}
         </div>
 
         <h2 className="text-lg fw-bold mb-2">

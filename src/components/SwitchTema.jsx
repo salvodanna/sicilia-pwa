@@ -6,7 +6,7 @@ export default function SwitchTema() {
   const scuro = tema === 'dark'
 
   return (
-    <div className="d-flex align-items-center gap-2">
+    <div className="d-flex align-items-center gap-1">
       <div className="switch">
         <input
           type="checkbox"

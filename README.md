@@ -65,15 +65,36 @@ npm run dev
 
 Il file `public/data/articoli.json` è escluso da git: viene generato ogni volta.
 
+### Mappa
+
+La pagina **Mappa** (`#/mappa`) mostra gli articoli sul comune o sulla località di cui parlano
+(Leaflet + OpenStreetMap). Lo script riconosce nel titolo e nella descrizione:
+
+- i **391 comuni siciliani** e una cinquantina di **località turistiche** (Mondello, Ortigia,
+  Stromboli, Valle dei Templi, Eolie…), elencati in `scripts/comuni_sicilia.json`
+- per i nomi che sono anche cognomi o parole comuni (Noto, Ribera, Ficarra, Patti, Vittoria…)
+  serve un indizio: "a Ribera", "in Patti", oppure "Noto, …" a inizio titolo.
+  L'elenco è `SERVE_CONTESTO` nello script.
+
+Per aggiungere una località basta una riga nella sezione `localita` del file JSON, con il
+comune di riferimento e, se serve, coordinate proprie:
+`{"nome": "Cala Rossa", "comune": "Favignana", "lat": 37.93, "lon": 12.37}`
+
+Fonti dei dati geografici: database comuni di [Garda Informatica](https://www.gardainformatica.it/database-comuni-italiani)
+(MIT, tramite il pacchetto npm `@marlenesco/italian-cap-comuni-province`); confini comunali
+[openpolis/geojson-italy](https://github.com/openpolis/geojson-italy) (CC-BY 4.0, dati ISTAT), usati
+per verificare le coordinate e per il centro delle isole minori.
+
 ## Struttura
 
 ```
 ├── .github/workflows/deploy.yml   # raccolta notizie, build e pubblicazione automatica
 ├── scripts/raccogli_articoli.py   # raccolta articoli dai feed RSS
+├── scripts/comuni_sicilia.json    # comuni e località con coordinate
 ├── public/icons/                  # icone dell'app (favicon, 192, 512, Apple)
 ├── src/
 │   ├── components/                # Navbar, Hero, MetaCard, ArticoloCard, SwitchTema…
-│   ├── pages/                     # Home (mete) e Notizie
+│   ├── pages/                     # Home (mete), Notizie e Mappa
 │   ├── data/mete.js               # le mete turistiche: modifica qui i contenuti
 │   ├── hooks/                     # preferiti, tema, stato online, articoli
 │   ├── App.jsx                    # pagina principale

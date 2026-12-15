@@ -48,7 +48,8 @@ export default defineConfig(({ mode }) => ({
           },
           {
             // Le immagini degli articoli (su altri siti) vengono salvate man mano che si vedono
-            urlPattern: ({ request, sameOrigin }) => request.destination === 'image' && !sameOrigin,
+            urlPattern: ({ request, url, sameOrigin }) =>
+              request.destination === 'image' && !sameOrigin && !url.hostname.endsWith('openstreetmap.org'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'immagini-notizie',

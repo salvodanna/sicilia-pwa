@@ -3,6 +3,7 @@ import { useOnline } from './hooks/useOnline.js'
 import Navbar from './components/Navbar.jsx'
 import Home from './pages/Home.jsx'
 import Notizie from './pages/Notizie.jsx'
+import Mappa from './pages/Mappa.jsx'
 
 export default function App() {
   const online = useOnline()
@@ -20,6 +21,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/notizie" element={<Notizie />} />
+        <Route path="/mappa" element={<Mappa />} />
       </Routes>
 
       <footer className="border-top py-6 text-center text-sm">
