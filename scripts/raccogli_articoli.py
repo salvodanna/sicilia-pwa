@@ -50,6 +50,7 @@ FONTI = [
     {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                      "filtra": True},
     {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                    "filtra": True},
     {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "filtra": True},
+    {"nome":"VisitSicily",       "url": "https://www.visitsicily.info/",                     "filtra": True},
 ]
 
 # ---------------------------------------------------------------------------
