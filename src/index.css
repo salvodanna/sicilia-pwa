@@ -1,0 +1,68 @@
+/*
+  Colori "siciliani": sostituiamo il blu di default di Bootstrap
+  con un arancio terracotta. Bootstrap 6 usa i CSS @layer, quindi
+  queste regole (fuori da ogni layer) hanno sempre la precedenza.
+*/
+:root {
+  --sicilia-arancio: #c2410c;
+  --sicilia-arancio-chiaro: #ea580c;
+  --sicilia-mare: #0e7490;
+  --sicilia-sabbia: #fffaf3;
+
+  /* Tutte le varianti del colore "primary" usate dai componenti */
+  --bs-primary-base: var(--sicilia-arancio);
+  --bs-primary-bg: var(--sicilia-arancio);
+  --bs-primary-fg: light-dark(var(--sicilia-arancio), var(--bs-orange-400));
+  --bs-primary-fg-emphasis: light-dark(var(--bs-orange-800), var(--bs-orange-200));
+  --bs-primary-bg-subtle: light-dark(var(--bs-orange-100), var(--bs-orange-900));
+  --bs-primary-bg-muted: light-dark(var(--bs-orange-200), var(--bs-orange-800));
+  --bs-primary-border: light-dark(var(--bs-orange-300), var(--bs-orange-600));
+  --bs-primary-focus-ring: color-mix(in oklch, var(--sicilia-arancio) 50%, var(--bs-bg-body));
+  --bs-primary-contrast: #fff;
+}
+
+body {
+  background-color: light-dark(var(--sicilia-sabbia), #1a1410);
+}
+
+.meta-cover {
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  font-size: 3.5rem;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.preferito {
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* ---------- Notizie ---------- */
+.articolo-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: var(--bs-bg-2, #eee);
+}
+.articolo-segnaposto {
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  background: linear-gradient(135deg, var(--bs-primary-bg-subtle), var(--bs-bg-2));
+}
+.articolo:hover h2 {
+  text-decoration: underline;
+}

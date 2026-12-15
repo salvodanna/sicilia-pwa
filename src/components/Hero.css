@@ -1,0 +1,67 @@
+/* ---------- Hero con immagine di sfondo / carosello ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  min-height: 26rem;
+  display: flex;
+  align-items: center;
+  background-color: #1c1917; /* visibile mentre le immagini si caricano */
+}
+
+/* Le immagini riempiono tutto l'hero, una sopra l'altra */
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+.hero-img.attiva {
+  opacity: 1;
+}
+
+/* Velo scuro sopra le foto: più forte a sinistra, dove c'è il testo */
+.hero-velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.25));
+}
+
+/* Il testo sta sopra immagini e velo */
+.hero-contenuto {
+  position: relative;
+  width: 100%;
+}
+.hero h1,
+.hero p {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.4);
+}
+
+/* Pallini del carosello */
+.hero-punti {
+  display: flex;
+  gap: 0.5rem;
+}
+.hero-punti button {
+  width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.hero-punti button.attivo {
+  background: #fff;
+  transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-img {
+    transition: none;
+  }
+}

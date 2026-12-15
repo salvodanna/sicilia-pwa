@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Guida turistica alla Sicilia: mete, borghi, mare e sapori." />
+    <meta name="theme-color" content="#c2410c" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Scopri la Sicilia</title>
+    <!-- Applica subito il tema salvato, prima che si carichi React: evita il "lampo" bianco -->
+    <script>
+      try {
+        document.documentElement.setAttribute(
+          'data-bs-theme',
+          localStorage.getItem('sicilia-tema') === 'dark' ? 'dark' : 'light'
+        )
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

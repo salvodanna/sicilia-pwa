@@ -1,0 +1,65 @@
+# Pubblica il sito su GitHub Pages:
+#  - a ogni push sul branch main
+#  - ogni 3 ore, per aggiornare le notizie (pagina Notizie)
+#  - a mano, dalla scheda Actions → "Run workflow"
+name: Deploy su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Orario in UTC. Minuto "dispari" perché GitHub è più affollato allo scoccare dell'ora
+    # e le esecuzioni programmate possono slittare di qualche minuto.
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # 1) Raccolta delle notizie -> public/data/articoli.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Raccogli articoli
+        # se la raccolta fallisce il sito viene pubblicato lo stesso
+        continue-on-error: true
+        run: |
+          # Indirizzo del file già online: gli articoli dei giri precedenti vengono conservati
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          export ARTICOLI_PRECEDENTI="https://${OWNER}.github.io/${REPO}/data/articoli.json"
+          python scripts/raccogli_articoli.py
+
+      # 2) Build del sito
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
