@@ -48,17 +48,38 @@ USER_AGENT = "Mozilla/5.0 (compatible; SiciliaPWA/1.0)"
 # sono /feed, /rss o /feed/rss: si trovano anche cercando "nome sito feed rss".
 # ---------------------------------------------------------------------------
 FONTI = [
-    {"nome": "Balarm",           "url": "http://www.balarm.it/rss",                                        "filtra": False},
-    {"nome": "PalermoToday",     "url": "https://www.palermotoday.it/rss",                                 "filtra": True},
-    {"nome": "CataniaToday",     "url": "https://www.cataniatoday.it/rss",                                 "filtra": True},
-    {"nome": "AgrigentoNotizie", "url": "https://www.agrigentonotizie.it/rss",                             "filtra": True},
-    {"nome": "BlogSicilia",      "url": "https://www.blogsicilia.it/feed/",                                "filtra": True},
-    {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                                    "filtra": True},
-    {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                                  "filtra": True},
-    {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml",             "filtra": True},
-    {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                               "filtra": True},
-    {"nome": "VisitSicily",      "url": "https://www.visitsicily.info/evento-new/?post_types=evento-new",  "filtra": True},
+    {"nome": "Balarm",           "url": "http://www.balarm.it/rss",                          "filtra": False},
+    {"nome": "PalermoToday",     "url": "https://www.palermotoday.it/rss",                   "filtra": True,
+     # esempi di filtri per categoria solo per questa fonte (vedi CATEGORIE più sotto):
+     # "escludi_categorie": ["Economia"],
+     # "solo_categorie": ["Eventi", "Cultura"],
+     },
+    {"nome": "CataniaToday",     "url": "https://www.cataniatoday.it/rss",                   "filtra": True},
+    {"nome": "AgrigentoNotizie", "url": "https://www.agrigentonotizie.it/rss",               "filtra": True},
+    {"nome": "BlogSicilia",      "url": "https://www.blogsicilia.it/feed/",                  "filtra": True},
+    {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                      "filtra": True},
+    {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                    "filtra": True},
+    {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "filtra": True},
 ]
+
+# ---------------------------------------------------------------------------
+# CATEGORIE DEI FEED
+# Molti feed indicano la sezione del giornale di ogni articolo (<category>Cronaca</category>).
+# È il filtro più affidabile: la categoria la sceglie la redazione.
+#
+# CATEGORIE_ESCLUSE vale per tutte le fonti: un articolo in una di queste categorie viene
+# scartato, qualunque parola contenga.
+# In FONTI, per una singola testata, si possono aggiungere:
+#   "escludi_categorie": [...]  altre categorie da scartare solo per quella fonte
+#   "solo_categorie":    [...]  tiene SOLO gli articoli di queste categorie; per questi non
+#                               servono parole turistiche (resta valido ESCLUDI_SEMPRE)
+#
+# Maiuscole e accenti non contano ("Attualità" = "attualita"), e "Cronaca" vale anche per
+# "Cronaca Palermo" o "Cronaca nera". Gli articoli senza categoria passano al filtro per
+# parole come prima. Per vedere le categorie usate da ogni fonte:
+#   python scripts/raccogli_articoli.py --prova
+# ---------------------------------------------------------------------------
+CATEGORIE_ESCLUSE = ["Cronaca", "Attualità", "Politica", "Sport", "Necrologi"]
 
 # ---------------------------------------------------------------------------
 # TEMI: ogni parola è l'inizio di una parola nel testo ("archeolog" trova
@@ -243,7 +264,8 @@ def leggi_feed(fonte):
         articoli.append({"titolo": titolo, "link": link.strip(), "fonte": fonte["nome"],
                          "data": data, "desc": accorcia(testo_pulito(desc)),
                          "img": https(immagine(it)), "_categorie": " ".join(categorie),
-                         "_filtra": fonte["filtra"]})
+                         "_cat": list(dict.fromkeys(c.strip() for c in categorie if c and c.strip())),
+                         "_fonte": fonte})
     print(f"ok     {fonte['nome']}: {len(articoli)} articoli nel feed")
     return fonte, articoli, None if articoli else "feed letto ma senza articoli validi"
 
@@ -257,6 +279,22 @@ def parole_trovate(r, testo):
             for m in r.finditer(testo)]
 
 
+def _norm(s):
+    s = "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def categoria_in(categorie, elenco):
+    """La prima categoria dell'articolo che è nell'elenco ("Cronaca" vale anche per
+    "Cronaca Palermo"), oppure None."""
+    voci = [_norm(v) for v in elenco]
+    for c in categorie:
+        n = _norm(c)
+        if any(n == v or n.startswith(v + " ") for v in voci):
+            return c
+    return None
+
+
 def classifica(a):
     """Assegna tema e provincia. Restituisce None se l'articolo non è a tema turismo
     (il motivo resta in a["_motivo"], le parole trovate in a["_parole"])."""
@@ -266,15 +304,29 @@ def classifica(a):
     turismo = sum(punti.values())
     sempre = parole_trovate(R_ESCLUDI_SEMPRE, testo)
     escluse = parole_trovate(R_ESCLUDI, testo)
-    filtra = a.pop("_filtra")
+    fonte = a.pop("_fonte")
+    categorie = a.pop("_cat")
+    filtra = fonte.get("filtra", True)
     a["_parole"] = (sorted({w for v in trovate.values() for w in v}), sorted(set(sempre + escluse)))
     if sempre:
         a["_motivo"] = "parola sempre esclusa"
         return None
-    if filtra and turismo == 0:
+
+    # Filtro per categoria del feed
+    if categoria_in(categorie, CATEGORIE_ESCLUSE + fonte.get("escludi_categorie", [])):
+        a["_motivo"] = "categoria esclusa"
+        return None
+    ammessa = False
+    if fonte.get("solo_categorie") and categorie:
+        if not categoria_in(categorie, fonte["solo_categorie"]):
+            a["_motivo"] = "categoria non tra quelle ammesse"
+            return None
+        ammessa = True            # scelta dalla redazione: non servono parole turistiche
+
+    if not ammessa and filtra and turismo == 0:
         a["_motivo"] = "nessuna parola turistica"
         return None
-    if escluse and len(escluse) >= turismo:
+    if not ammessa and escluse and len(escluse) >= turismo:
         a["_motivo"] = "parole escluse più forti di quelle turistiche"
         return None
     a["tema"] = max(punti, key=punti.get) if turismo else "Viaggi e turismo"
@@ -432,6 +484,23 @@ def articoli_precedenti():
         return []
 
 
+class _Conta(dict):
+    """{categoria: [articoli, tenuti]} con most_common() ordinato per numero di articoli."""
+    def most_common(self, n=None):
+        return sorted(self.items(), key=lambda kv: -kv[1][0])[:n]
+
+
+def conta_categorie(esiti):
+    per_fonte = {}
+    for e in esiti:
+        cat = per_fonte.setdefault(e["fonte"], _Conta())
+        for c in e["categorie"] or ["(senza categoria)"]:
+            n = cat.setdefault(c, [0, 0])
+            n[0] += 1
+            n[1] += e["esito"] == "tenuto"
+    return per_fonte
+
+
 # ---------------------------------------------------------------------------
 # Riepilogo: per fonte e (con --dettagli) per articolo. Su GitHub Actions finisce anche
 # nella pagina dell'esecuzione (Actions -> esecuzione -> Summary).
@@ -457,6 +526,13 @@ def riepilogo(risultati, esiti, salvati, dettagli):
     print("Temi degli articoli tenuti:", dict(Counter(e["tema"] for e in esiti if e["esito"] == "tenuto")))
     if salvati is not None:
         print(f"Nel file: {salvati} articoli (compresi quelli dei giri precedenti)")
+
+    # Categorie usate da ogni fonte, con quanti articoli e quanti tenuti
+    per_categoria = conta_categorie(esiti)
+    print("\nCATEGORIE PER FONTE (articoli / tenuti) - i nomi sono quelli del feed")
+    for fonte, cat in per_categoria.items():
+        voci = [f"{c} {n}/{t}" for c, (n, t) in cat.most_common(20)]
+        print(f"  {fonte}: {', '.join(voci)}")
     print("=" * 78)
 
     if dettagli:
@@ -466,6 +542,7 @@ def riepilogo(risultati, esiti, salvati, dettagli):
             else:
                 print(f"\n[SCARTATO] {e['fonte']} | {e['motivo']}")
             print(f"           {e['titolo']}")
+            print(f"           categorie: {', '.join(e['categorie']) or '-'}")
             if e["turismo"] or e["escluse"]:
                 print(f"           parole turismo: {', '.join(e['turismo']) or '-'}"
                       f" | parole escluse: {', '.join(e['escluse']) or '-'}")
@@ -480,16 +557,22 @@ def riepilogo(risultati, esiti, salvati, dettagli):
         md += ["", f"**Motivi di scarto:** {', '.join(f'{k}: {v}' for k, v in motivi.items()) or 'nessuno'}"]
         if salvati is not None:
             md += [f"**Nel file:** {salvati} articoli"]
+        md += ["", "<details><summary>Categorie per fonte</summary>", "",
+               "| Fonte | Categoria (come nel feed) | Articoli | Tenuti |", "|---|---|---:|---:|"]
+        for fonte, cat in per_categoria.items():
+            md += [f"| {fonte} | {cella(c)} | {n} | {t} |" for c, (n, t) in cat.most_common(30)]
+        md += ["", "</details>"]
         for titolo, gruppo in (("Articoli tenuti", "tenuto"), ("Articoli scartati", "scartato")):
             sel = [e for e in esiti if (e["esito"] == "tenuto") == (gruppo == "tenuto")][:300]
             md += ["", f"<details><summary>{titolo} ({len(sel)})</summary>", "",
-                   "| Fonte | Titolo | " + ("Tema | Luogo |" if gruppo == "tenuto" else "Motivo |") + " Parole |",
-                   "|---|---|" + ("---|---|" if gruppo == "tenuto" else "---|") + "---|"]
+                   "| Fonte | Titolo | Categoria | " + ("Tema | Luogo |" if gruppo == "tenuto" else "Motivo |") + " Parole |",
+                   "|---|---|---|" + ("---|---|" if gruppo == "tenuto" else "---|") + "---|"]
             for e in sel:
                 parole = ", ".join(e["turismo"]) + (" / escluse: " + ", ".join(e["escluse"]) if e["escluse"] else "")
                 mezzo = (f"{cella(e['tema'])} | {cella(e['luogo'] or '-')}" if gruppo == "tenuto"
                          else cella(e["motivo"]))
-                md.append(f"| {e['fonte']} | [{cella(e['titolo'])}]({e['link']}) | {mezzo} | {cella(parole)} |")
+                md.append(f"| {e['fonte']} | [{cella(e['titolo'])}]({e['link']}) | {cella(', '.join(e['categorie']) or '-')} "
+                          f"| {mezzo} | {cella(parole)} |")
             md += ["", "</details>"]
         with open(file_summary, "a", encoding="utf-8") as f:
             f.write("\n".join(md) + "\n")
@@ -534,10 +617,11 @@ def main():
     nuovi, esiti = [], []
     for _, lista, _ in risultati:
         for a in lista:
-            titolo, link, fonte = a["titolo"], a["link"], a["fonte"]
+            titolo, link, fonte, categorie = a["titolo"], a["link"], a["fonte"], a["_cat"]
             c = classifica(a)
             turismo, escluse = a.pop("_parole")
             esito = {"fonte": fonte, "titolo": titolo, "link": link, "turismo": turismo, "escluse": escluse,
+                     "categorie": categorie,
                      "esito": "scartato", "motivo": a.pop("_motivo", None), "tema": None, "luogo": None}
             if c and c["data"] < limite:
                 esito["motivo"] = f"più vecchio di {GIORNI} giorni"

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { iconaTema } from '../data/iconeTemi.js'
 
 const formatoData = new Intl.DateTimeFormat('it-IT', {
   day: 'numeric',
@@ -15,15 +16,6 @@ function quando(iso) {
   if (ore < 24) return `${Math.floor(ore)} ${Math.floor(ore) === 1 ? 'ora' : 'ore'} fa`
   if (ore < 48) return 'ieri'
   return formatoData.format(data)
-}
-
-// Copertina di riserva quando l'articolo non ha foto (o non si carica)
-const ICONE = {
-  Eventi: '🎭',
-  'Arte e cultura': '🏛️',
-  'Natura e mare': '🌊',
-  'Cibo e vino': '🍷',
-  'Viaggi e turismo': '🧭'
 }
 
 export default function ArticoloCard({ articolo }) {
@@ -45,7 +37,7 @@ export default function ArticoloCard({ articolo }) {
         />
       ) : (
         <div className="articolo-img articolo-segnaposto" aria-hidden="true">
-          {ICONE[tema] ?? '📰'}
+          {iconaTema(tema)}
         </div>
       )}
       <div className="card-body d-flex flex-column">
