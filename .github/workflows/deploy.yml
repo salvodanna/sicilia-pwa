@@ -10,7 +10,7 @@ on:
   schedule:
     # Orario in UTC. Minuto "dispari" perché GitHub è più affollato allo scoccare dell'ora
     # e le esecuzioni programmate possono slittare di qualche minuto.
-    - cron: "23 */3 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
