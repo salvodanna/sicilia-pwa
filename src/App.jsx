@@ -2,7 +2,7 @@ import { HashRouter, Routes, Route } from 'react-router'
 import { useOnline } from './hooks/useOnline.js'
 import Navbar from './components/Navbar.jsx'
 import Home from './pages/Home.jsx'
-import Notizie from './pages/Notizie.jsx'
+import Eventi from './pages/Eventi.jsx'
 import Mappa from './pages/Mappa.jsx'
 
 export default function App() {
@@ -20,7 +20,7 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/notizie" element={<Notizie />} />
+        <Route path="/eventi" element={<Eventi />} />
         <Route path="/mappa" element={<Mappa />} />
       </Routes>
 

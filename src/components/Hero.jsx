@@ -3,18 +3,70 @@ import './Hero.css'
 
 // 1) Metti le tue foto in src/assets/hero/ e importale qui.
 //    Vite le ottimizza e sistema da solo il percorso per GitHub Pages.
-import foto1 from '../assets/hero/foto1.webp'
-import foto2 from '../assets/hero/foto2.webp'
-import foto3 from '../assets/hero/foto3.webp'
-import foto4 from '../assets/hero/foto4.webp'
+import foto1 from '/src/assets/hero/johnny_fotografico-mountain-7113572_1920.webp'
+import foto2 from '/src/assets/hero/tomek999-italia-2692938.webp'
+import foto3 from '/src/assets/hero/gianniciu10-sicily-4559417.webp'
+import foto4 from '/src/assets/hero/nicolagiordano-ragusa-4956823_1920.webp'
+import foto5 from '/src/assets/hero/stukiss-temple-7491330_1920.webp'
+import foto6 from '/src/assets/hero/tamino54-sunset-595490_1920.webp'
+import foto7 from '/src/assets/hero/tiburi-volcanic-4729279_1920.webp'
+import foto8 from '/src/assets/hero/ahmetyuksek-badlands-10572441_1920.webp'
 
-// 2) Elenca le immagini. Con UNA sola immagine diventa uno sfondo fisso,
-//    con due o più diventa un carosello.
+// 2) Elenca le immagini, ciascuna con la SUA scritta:
+//    - titolo: la frase grande
+//    - testo:  la riga sotto (facoltativa: se manca, non compare)
+//    - descrizione: cosa mostra la foto, per chi usa lo screen reader
+//    Con UNA sola immagine diventa uno sfondo fisso, con due o più un carosello.
 const IMMAGINI = [
-  { src: foto1, descrizione: 'Tramonto sul mare' },
-  { src: foto2, descrizione: 'Costa siciliana' },
-  { src: foto3, descrizione: 'Etna al crepuscolo' },
-  { src: foto4, descrizione: 'Isole Eolie' }
+  
+  {
+    src: foto1,
+    titolo: 'Etna',
+    testo: 'Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.',
+    descrizione: 'Isole Eolie'
+  },
+  {
+    src: foto2,
+    titolo: 'Palermo',
+    testo: 'Dalle spiagge di San Vito Lo Capo alle calette della riserva dello Zingaro.',
+    descrizione: 'Costa siciliana'
+  },
+  {
+    src: foto3,
+    titolo: "Isole Eolie",
+    testo: "Escursioni ai crateri, boschi e cantine sulle pendici del vulcano più alto d'Europa.",
+    descrizione: 'Etna al crepuscolo'
+  },  
+  {
+    src: foto4,
+    titolo: 'Ragusa',
+    testo: "Città d'arte, vulcani, isole e borghi barocchi: scegli la tua prossima meta.",
+    descrizione: 'Tramonto sul mare'
+  },
+  {
+    src: foto5,
+    titolo: 'Agrigento',
+    testo: 'Dalle spiagge di San Vito Lo Capo alle calette della riserva dello Zingaro.',
+    descrizione: 'Costa siciliana'
+  },
+  {
+    src: foto6,
+    titolo: "Marsala",
+    testo: "Escursioni ai crateri, boschi e cantine sulle pendici del vulcano più alto d'Europa.",
+    descrizione: 'Etna al crepuscolo'
+  },
+  {
+    src: foto7,
+    titolo: 'Gole dell\'Alcantara',
+    testo: 'Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.',
+    descrizione: 'Isole Eolie'
+  },
+  {
+    src: foto8,
+    titolo: 'Calanchi del Cannizzola',    
+    testo: 'Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.',
+    descrizione: 'Isole Eolie'
+  }
 ]
 
 const INTERVALLO_MS = 6000 // ogni quanto cambia immagine
@@ -58,11 +110,18 @@ export default function Hero({ cerca, onCerca }) {
       <div className="hero-velo" />
 
       <div className="container hero-contenuto py-10">
-        <h1 className="text-4xl fw-bold mb-3">Benvenuto in Sicilia</h1>
-        <p className="text-lg mb-6" style={{ maxWidth: '40rem' }}>
-          Città d'arte, vulcani, isole e borghi barocchi. Scegli la tua prossima meta,
-          salvala tra i preferiti e consultala anche senza connessione.
-        </p>
+        {/* Le scritte di tutte le immagini stanno una sopra l'altra: è visibile solo
+            quella dell'immagine attiva, e l'altezza non "salta" cambiando immagine */}
+        {/* titolo della pagina per motori di ricerca e screen reader (non si vede) */}
+        <h1 className="visually-hidden">Scopri la Sicilia</h1>
+        <div className="hero-scritte mb-6">
+          {IMMAGINI.map((img, i) => (
+            <div key={img.src} className={`hero-scritta ${i === attiva ? 'attiva' : ''}`} aria-hidden={i !== attiva}>
+              <p className="hero-titolo text-4xl fw-bold mb-3">{img.titolo}</p>
+              {img.testo && <p className="text-lg mb-0">{img.testo}</p>}
+            </div>
+          ))}
+        </div>
         <input
           type="search"
           className="form-control form-control-lg"

@@ -1,0 +1,67 @@
+/* ---------- Navbar flottante con effetto vetro smerigliato ---------- */
+.navbar-vetro {
+  --altezza-navbar: 3.5rem;
+  --distanza-navbar: 0.75rem; /* spazio dal bordo superiore della finestra */
+
+  position: sticky; /* resta in alto scorrendo la pagina */
+  top: var(--distanza-navbar);
+  z-index: 1100; /* sopra la mappa (Leaflet usa fino a 1000) */
+  height: var(--altezza-navbar);
+  width: calc(100% - 1.5rem);
+  max-width: 1140px;
+  margin: var(--distanza-navbar) auto 0;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+
+  /* il "vetro": sfondo semitrasparente + sfocatura di ciò che sta dietro */
+  background: light-dark(rgb(255 255 255 / 0.55), rgb(28 25 23 / 0.55));
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.navbar-vetro > .container {
+  max-width: none;
+  height: 100%;
+}
+
+/* Browser senza backdrop-filter: sfondo quasi pieno, così il testo resta leggibile */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar-vetro {
+    background: light-dark(rgb(255 255 255 / 0.95), rgb(28 25 23 / 0.95));
+  }
+}
+
+/* Nella pagina con l'immagine grande (Home) la navbar "galleggia" sopra la foto:
+   il margine negativo fa salire l'hero sotto la navbar */
+body:has(.hero) .navbar-vetro {
+  margin-bottom: calc(-1 * (var(--altezza-navbar) + var(--distanza-navbar)));
+}
+body:has(.hero) .hero {
+  padding-top: calc(var(--altezza-navbar, 3.5rem) + 1.5rem);
+}
+/* Sopra la foto scura i link diventano chiari, finché la pagina non scorre */
+body:has(.hero) .navbar-vetro.sopra-hero {
+  background: rgb(0 0 0 / 0.25);
+  border-color: rgb(255 255 255 / 0.2);
+  box-shadow: none;
+}
+body:has(.hero) .navbar-vetro.sopra-hero .nav-link,
+body:has(.hero) .navbar-vetro.sopra-hero .navbar-brand {
+  color: rgb(255 255 255 / 0.85);
+}
+body:has(.hero) .navbar-vetro.sopra-hero .nav-link.active,
+body:has(.hero) .navbar-vetro.sopra-hero .nav-link:hover {
+  color: #fff;
+}
+
+.navbar-vetro,
+.navbar-vetro .nav-link,
+.navbar-vetro .navbar-brand {
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
+}
+
+/* Il banner "sei offline" sta sopra la navbar */
+.offline-banner {
+  z-index: 1101;
+}

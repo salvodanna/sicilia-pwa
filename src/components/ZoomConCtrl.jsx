@@ -40,7 +40,7 @@ export default function ZoomConCtrl() {
 
   return (
     <div className={`mappa-suggerimento ${suggerimento ? 'visibile' : ''}`} aria-hidden="true">
-      Usa {mac ? '⌘' : 'Ctrl'} + rotella per lo zoom
+      Usa {mac ? '⌘' : 'Ctrl'} + scorrimento per lo zoom
     </div>
   )
 }

@@ -37,6 +37,7 @@
 }
 .hero h1,
 .hero p {
+  font-family: 'Playfair Display Variable', Georgia, serif;
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.4);
 }
 
@@ -63,5 +64,33 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-img {
     transition: none;
+  }
+}
+
+/* Scritte del carosello: tutte nella stessa cella della griglia, una sopra l'altra.
+   L'altezza è quella della scritta più lunga, quindi la pagina non "salta". */
+.hero-scritte {
+  display: grid;
+  max-width: 40rem;
+}
+.hero-scritta {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+.hero-scritta.attiva {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.hero-titolo {
+  line-height: 1.15;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scritta {
+    transition: none;
+    transform: none;
   }
 }

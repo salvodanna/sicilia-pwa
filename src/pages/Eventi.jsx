@@ -4,7 +4,7 @@ import ArticoloCard from '../components/ArticoloCard.jsx'
 
 const ARTICOLI_PER_PAGINA = 24
 
-export default function Notizie() {
+export default function Eventi() {
   const { caricamento, errore, dati } = useArticoli()
   const [tema, setTema] = useState('Tutti')
   const [provincia, setProvincia] = useState('Tutte')
@@ -36,7 +36,7 @@ export default function Notizie() {
     <main className="container py-8">
       <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-6">
         <div>
-          <h1 className="text-3xl fw-bold mb-1">Notizie dalla Sicilia</h1>
+          <h1 className="text-3xl fw-bold mb-1">Eventi in Sicilia</h1>
           <p className="mb-0 fg-secondary">
             Eventi, cultura, natura e sapori dalle testate siciliane.
             {dati?.aggiornato && (
@@ -59,11 +59,11 @@ export default function Notizie() {
         )}
       </div>
 
-      {caricamento && <p>Caricamento delle notizie…</p>}
+      {caricamento && <p>Caricamento degli eventi…</p>}
 
       {errore && (
         <div className="alert theme-warning">
-          Non è stato possibile caricare le notizie. Se sei offline, riprova quando torni connesso.
+          Non è stato possibile caricare gli eventi . Se sei offline, riprova quando torni connesso.
         </div>
       )}
 
@@ -102,7 +102,7 @@ export default function Notizie() {
                 className="btn-outline theme-primary"
                 onClick={() => setQuanti((q) => q + ARTICOLI_PER_PAGINA)}
               >
-                Mostra altre notizie
+                Mostra altri eventi
               </button>
             </div>
           )}
