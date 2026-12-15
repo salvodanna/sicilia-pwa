@@ -1,0 +1,77 @@
+/* Interruttore in stile iOS: pista a pillola + pallino bianco che scorre */
+.switch-tema {
+  --larghezza: 3.25rem;
+  --altezza: 1.9rem;
+  --margine: 0.2rem;
+  --pallino: calc(var(--altezza) - 2 * var(--margine));
+
+  position: relative;
+  flex-shrink: 0;
+  width: var(--larghezza);
+  height: var(--altezza);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #f59e0b; /* #e5e5ea;  grigio "spento" di iOS */
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.switch-tema.scuro {
+  background: #3a3a8c; /* blu notte quando è acceso */
+}
+.switch-tema:focus-visible {
+  outline: 2px solid var(--sicilia-arancio);
+  outline-offset: 2px;
+}
+
+.switch-tema .pallino {
+  position: absolute;
+  top: var(--margine);
+  left: var(--margine);
+  width: var(--pallino);
+  height: var(--pallino);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25), 0 0 1px rgb(0 0 0 / 0.2);
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.6, 1); /* piccolo "rimbalzo" come su iOS */
+}
+.switch-tema.scuro .pallino {
+  transform: translateX(calc(var(--larghezza) - var(--pallino) - 2 * var(--margine)));
+}
+
+/* Le due icone sono sovrapposte nel pallino: una appare, l'altra sparisce ruotando */
+.switch-tema .icona {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+.switch-tema .icona svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.switch-tema .sole {
+  color: #f59e0b;
+}
+.switch-tema .luna {
+  color: #3a3a8c;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+.switch-tema.scuro .sole {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.switch-tema.scuro .luna {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-tema,
+  .switch-tema .pallino,
+  .switch-tema .icona {
+    transition: none;
+  }
+}

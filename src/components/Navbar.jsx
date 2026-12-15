@@ -7,7 +7,7 @@ export default function Navbar() {
       <div className="container">
         <NavLink to="/" className="navbar-brand fw-bold fg-primary" aria-label="Scopri la Sicilia, pagina iniziale">
           {/* su telefono resta solo il sole, per lasciare spazio ai link */}
-          ☀️<span className="d-none sm:d-inline"> Scopri la Sicilia</span>
+          ☀️<span className="d-none sm:d-inline">Turista per Caso</span>
         </NavLink>
 
         <ul className="navbar-nav ms-auto me-1">

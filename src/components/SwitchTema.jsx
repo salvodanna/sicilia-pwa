@@ -1,26 +1,30 @@
 import { useTema } from '../hooks/useTema.js'
+import './SwitchTema.css'
 
-// Interruttore chiaro/scuro con il componente "switch" di Bootstrap 6.
+// Icone ufficiali di Bootstrap Icons, importate come SVG: entra nel progetto solo il
+// codice di queste due icone e il colore si regola dal CSS (fill="currentColor").
+import iconaSole from 'bootstrap-icons/icons/sun-fill.svg?raw'
+import iconaLuna from 'bootstrap-icons/icons/moon-stars-fill.svg?raw'
+
+// Interruttore on/off in stile iOS: il pallino scorre e mostra il sole (chiaro) o la luna (scuro).
 export default function SwitchTema() {
   const { tema, toggle } = useTema()
   const scuro = tema === 'dark'
 
   return (
-    <div className="d-flex align-items-center gap-1">
-      <div className="switch">
-        <input
-          type="checkbox"
-          role="switch"
-          id="switch-tema"
-          checked={scuro}
-          onChange={toggle}
-        />
-      </div>
-      <label htmlFor="switch-tema" className="text-sm" style={{ cursor: 'pointer' }}>
-        {scuro ? '🌙' : '☀️'}
-        {/* su telefono resta solo l'icona, per non affollare la navbar */}
-        <span className="d-none md:d-inline"> {scuro ? 'Scuro' : 'Chiaro'}</span>
-      </label>
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={scuro}
+      aria-label="Tema scuro"
+      title={scuro ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+      className={`switch-tema ${scuro ? 'scuro' : ''}`}
+      onClick={toggle}
+    >
+      <span className="pallino" aria-hidden="true">
+        <span className="icona sole" dangerouslySetInnerHTML={{ __html: iconaSole }} />
+        <span className="icona luna" dangerouslySetInnerHTML={{ __html: iconaLuna }} />
+      </span>
+    </button>
   )
 }

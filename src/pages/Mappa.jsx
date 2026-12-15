@@ -55,7 +55,7 @@ export default function Mappa() {
 
   return (
     <main className="container py-8">
-      <h1 className="text-3xl fw-bold mb-1">Mappa</h1>
+      <h1 className="text-3xl fw-bold mb-1">Mappa degli Eventi</h1>
       <p className="fg-secondary mb-4">
         Gli articoli collocati nel comune o nella località di cui parlano. Tocca un cerchio per vederli.
       </p>
