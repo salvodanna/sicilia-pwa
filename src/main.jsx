@@ -1,5 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import 'bootstrap/dist/css/bootstrap.min.css'
+import '@fontsource-variable/playfair-display'
+import '@fontsource-variable/nunito-sans'
+import '@fontsource-variable/urbanist'
+import './index.css'
 
 // Bootstrap 6: CSS
 import 'bootstrap/dist/css/bootstrap.min.css'

@@ -19,6 +19,12 @@
   --bs-primary-border: light-dark(var(--bs-orange-300), var(--bs-orange-600));
   --bs-primary-focus-ring: color-mix(in oklch, var(--sicilia-arancio) 50%, var(--bs-bg-body));
   --bs-primary-contrast: #fff;
+  --bs-body-font-family: 'Urbanist Variable', system-ui, sans-serif;
+
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+  font-family: 'Playfair Display Variable', Georgia, serif;
 }
 
 body {

@@ -48,16 +48,16 @@ USER_AGENT = "Mozilla/5.0 (compatible; SiciliaPWA/1.0)"
 # sono /feed, /rss o /feed/rss: si trovano anche cercando "nome sito feed rss".
 # ---------------------------------------------------------------------------
 FONTI = [
-    {"nome": "Balarm",           "url": "http://www.balarm.it/rss",                          "filtra": False},
-    {"nome": "PalermoToday",     "url": "https://www.palermotoday.it/rss",                   "filtra": True},
-    {"nome": "CataniaToday",     "url": "https://www.cataniatoday.it/rss",                   "filtra": True},
-    {"nome": "AgrigentoNotizie", "url": "https://www.agrigentonotizie.it/rss",               "filtra": True},
-    {"nome": "BlogSicilia",      "url": "https://www.blogsicilia.it/feed/",                  "filtra": True},
-    {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                      "filtra": True},
-    {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                    "filtra": True},
-    {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "filtra": True},
-    {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                 "filtra": True},
-    {"nome": "VisitSicily",      "url": "https://www.visitsicily.info/",                     "filtra": True},
+    {"nome": "Balarm",           "url": "http://www.balarm.it/rss",                                        "filtra": False},
+    {"nome": "PalermoToday",     "url": "https://www.palermotoday.it/rss",                                 "filtra": True},
+    {"nome": "CataniaToday",     "url": "https://www.cataniatoday.it/rss",                                 "filtra": True},
+    {"nome": "AgrigentoNotizie", "url": "https://www.agrigentonotizie.it/rss",                             "filtra": True},
+    {"nome": "BlogSicilia",      "url": "https://www.blogsicilia.it/feed/",                                "filtra": True},
+    {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                                    "filtra": True},
+    {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                                  "filtra": True},
+    {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml",             "filtra": True},
+    {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                               "filtra": True},
+    {"nome": "VisitSicily",      "url": "https://www.visitsicily.info/evento-new/?post_types=evento-new",  "filtra": True},
 ]
 
 # ---------------------------------------------------------------------------
@@ -91,16 +91,24 @@ TEMI = {
                          r"da visitare", r"cosa fare", r"luoghi", r"scoprire", r"tour\b"],
 }
 
-# Argomenti da escludere (cronaca nera, politica, sport). Un articolo viene scartato se
-# queste parole pesano almeno quanto quelle turistiche.
-ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\b", r"spaccio", r"ferit[aeio] \b", r"denunc",
-           r"drog[ah]", r"mafi", r"carabinier", r"polizia", r"procura", r"indagat", r"indagin",
-           r"condann", r"process[oi]\b", r"sequestr", r"incident", r"ferit[oia]\b", r"aggredit",
-           r"aggression", r"violenz", r"truff", r"spar[ao]\b", r"sparatori", r"incendi",
-           r"annegat", r"scompars", r"tribunale", r"giudice", r"consiglio comunale", r"giunta",
-           r"elezion", r"assessor", r"deputat", r"partito", r"calcio\b", r"serie [abcd]\b",
-           r"campionato", r"allenator", r"rosanero", r"rossazzurr", r"maltempo", r"allerta",
-           r"fc\b", r"volley", r"basket", r"derby", r"tifos", r"ospedal"]
+# ---------------------------------------------------------------------------
+# ESCLUSIONI, in due elenchi:
+#
+# ESCLUDI_SEMPRE: basta UNA di queste parole e l'articolo viene scartato, qualunque
+# cosa ci sia scritto. Per argomenti che non c'entrano mai con il turismo.
+ESCLUDI_SEMPRE = [r"ospedal", r"arrest", r"omicid", r"uccis", r"rapin", r"spaccio", r"drog[ah]",
+                  r"indagat", r"condann", r"sequestr", r"aggredit", r"aggression", r"violenz",
+                  r"truff", r"sparatori", r"annegat", r"tribunale", r"giudice", r"consiglio comunale",
+                  r"elezion", r"campionato", r"allenator", r"serie [abcd]\b", r"fc\b", r"derby"]
+
+# ESCLUDI: parole che possono comparire anche in articoli turistici ("Festa dei Morti",
+# "museo antimafia", "l'assessore presenta il calendario degli eventi"). Scartano
+# l'articolo solo se pesano almeno quanto le parole turistiche trovate.
+# Se una parola di qui fa passare articoli sbagliati, spostala in ESCLUDI_SEMPRE.
+ESCLUDI = [r"mort[oie]\b", r"furt[oi]\b", r"mafi", r"carabinier", r"polizia", r"procura",
+           r"indagin", r"process[oi]\b", r"incident", r"ferit[oia]\b", r"spar[ao]\b", r"incendi",
+           r"scompars", r"giunta", r"assessor", r"deputat", r"partito", r"calcio\b", r"rosanero",
+           r"rossazzurr", r"maltempo", r"allerta", r"volley", r"basket", r"tifos"]
 
 # Province e località principali (dall'elenco di Rassegna Sicilia, ridotto)
 PROVINCE = {
@@ -131,6 +139,7 @@ def compila(diz):
 
 
 R_TEMI = compila(TEMI)
+R_ESCLUDI_SEMPRE = re.compile(r"\b(?:" + "|".join(ESCLUDI_SEMPRE) + ")", re.IGNORECASE)
 R_ESCLUDI = re.compile(r"\b(?:" + "|".join(ESCLUDI) + ")", re.IGNORECASE)
 R_PROVINCE = compila({p: [re.escape(x) + r"\b" for x in luoghi] for p, luoghi in PROVINCE.items()})
 
@@ -255,14 +264,18 @@ def classifica(a):
     trovate = {t: parole_trovate(r, testo) for t, r in R_TEMI.items()}
     punti = {t: len(v) for t, v in trovate.items()}
     turismo = sum(punti.values())
+    sempre = parole_trovate(R_ESCLUDI_SEMPRE, testo)
     escluse = parole_trovate(R_ESCLUDI, testo)
     filtra = a.pop("_filtra")
-    a["_parole"] = (sorted({w for v in trovate.values() for w in v}), sorted(set(escluse)))
+    a["_parole"] = (sorted({w for v in trovate.values() for w in v}), sorted(set(sempre + escluse)))
+    if sempre:
+        a["_motivo"] = "parola sempre esclusa"
+        return None
     if filtra and turismo == 0:
         a["_motivo"] = "nessuna parola turistica"
         return None
     if escluse and len(escluse) >= turismo:
-        a["_motivo"] = "cronaca/politica/sport"
+        a["_motivo"] = "parole escluse più forti di quelle turistiche"
         return None
     a["tema"] = max(punti, key=punti.get) if turismo else "Viaggi e turismo"
     prov = {p: len(r.findall(testo)) for p, r in R_PROVINCE.items()}
