@@ -4,6 +4,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useArticoli } from '../hooks/useArticoli.js'
 import { useOnline } from '../hooks/useOnline.js'
+import ZoomConCtrl from '../components/ZoomConCtrl.jsx'
 
 // Vista iniziale: la Sicilia, con lo zoom adatto alla larghezza dello schermo
 const SICILIA = [
@@ -89,9 +90,10 @@ export default function Mappa() {
           minZoom={6}
           maxBounds={LIMITI}
           maxBoundsViscosity={0.8}
-          scrollWheelZoom={true}
+          scrollWheelZoom={false}
           className="mappa"
         >
+          <ZoomConCtrl />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

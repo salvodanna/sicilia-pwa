@@ -111,6 +111,23 @@ body {
 .lista-popup small {
   color: #666;
 }
+.mappa-suggerimento {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.mappa-suggerimento.visibile {
+  opacity: 1;
+}
 
 /* In modalità scura la mappa diventa scura anche lei */
 [data-bs-theme='dark'] .leaflet-tile {
