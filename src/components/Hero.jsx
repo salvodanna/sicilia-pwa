@@ -5,7 +5,7 @@ import './Hero.css'
 //    Vite le ottimizza e sistema da solo il percorso per GitHub Pages.
 import foto1 from '/src/assets/hero/johnny_fotografico-mountain-7113572_1920.webp'
 import foto2 from '/src/assets/hero/tomek999-italia-2692938.webp'
-import foto3 from '/src/assets/hero/gianniciu10-sicily-4559417.webp'
+import foto3 from '/src/assets/hero/gianniciu10-sicily-455941_1280.webp'
 import foto4 from '/src/assets/hero/nicolagiordano-ragusa-4956823_1920.webp'
 import foto5 from '/src/assets/hero/stukiss-temple-7491330_1920.webp'
 import foto6 from '/src/assets/hero/tamino54-sunset-595490_1920.webp'
