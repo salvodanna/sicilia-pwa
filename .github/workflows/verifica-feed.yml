@@ -1,0 +1,49 @@
+# Controllo manuale dei feed: legge e filtra gli articoli SENZA ripubblicare il sito.
+# Da GitHub: Actions -> "Verifica feed" -> Run workflow.
+# Il risultato (tabella per fonte, articoli tenuti e scartati con il motivo) compare
+# nella pagina dell'esecuzione, sezione "Summary".
+name: Verifica feed
+
+on:
+  workflow_dispatch:
+    inputs:
+      fonte:
+        description: "Solo le fonti il cui nome contiene questo testo (vuoto = tutte)"
+        required: false
+        default: ""
+      feed:
+        description: "Oppure: indirizzo di un feed da provare prima di aggiungerlo all'elenco"
+        required: false
+        default: ""
+      sito_turistico:
+        description: "Il feed da provare è un sito turistico (non filtrare per parole turistiche)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Leggi e filtra i feed
+        env:
+          # passati come variabili e non scritti nel comando, per sicurezza
+          FONTE: ${{ inputs.fonte }}
+          FEED: ${{ inputs.feed }}
+          SITO_TURISTICO: ${{ inputs.sito_turistico }}
+        run: |
+          ARGOMENTI=(--prova --dettagli)
+          if [ -n "$FEED" ]; then
+            ARGOMENTI+=(--feed "$FEED")
+            if [ "$SITO_TURISTICO" = "true" ]; then ARGOMENTI+=(--non-filtrare); fi
+          elif [ -n "$FONTE" ]; then
+            ARGOMENTI+=(--fonte "$FONTE")
+          fi
+          python scripts/raccogli_articoli.py "${ARGOMENTI[@]}"

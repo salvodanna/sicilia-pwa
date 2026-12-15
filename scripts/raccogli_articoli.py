@@ -7,11 +7,17 @@ Adattato da Rassegna Sicilia (https://github.com/Ghostbiter/rassegna-sicilia).
 Usa solo la libreria standard di Python (3.9+): su GitHub Actions non serve installare nulla.
 
 Uso in locale:   python scripts/raccogli_articoli.py
+Verifica senza salvare nulla:
+  python scripts/raccogli_articoli.py --prova --dettagli         tutte le fonti, articolo per articolo
+  python scripts/raccogli_articoli.py --fonte balarm --dettagli  una sola fonte
+  python scripts/raccogli_articoli.py --feed URL --dettagli      un feed non ancora in elenco
+  (--dettagli senza --prova/--fonte/--feed salva il file come sempre)
 Variabili d'ambiente facoltative:
   ARTICOLI_PRECEDENTI  URL o percorso del file già pubblicato: gli articoli dei giri
                        precedenti vengono conservati e uniti a quelli nuovi
   GIORNI               quanti giorni di articoli tenere (default 10)
 """
+import argparse
 import hashlib
 import html
 import json
@@ -50,7 +56,8 @@ FONTI = [
     {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                      "filtra": True},
     {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                    "filtra": True},
     {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "filtra": True},
-    {"nome":"VisitSicily",       "url": "https://www.visitsicily.info/",                     "filtra": True},
+    {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                 "filtra": True},
+    {"nome": "VisitSicily",      "url": "https://www.visitsicily.info/",                     "filtra": True},
 ]
 
 # ---------------------------------------------------------------------------
@@ -86,7 +93,7 @@ TEMI = {
 
 # Argomenti da escludere (cronaca nera, politica, sport). Un articolo viene scartato se
 # queste parole pesano almeno quanto quelle turistiche.
-ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\b", r"spaccio",r"ferit[aeio] \b", r"denunc",
+ESCLUDI = [r"arrest", r"omicid", r"uccis", r"mort[oie]\b", r"rapin", r"furt[oi]\b", r"spaccio", r"ferit[aeio] \b", r"denunc",
            r"drog[ah]", r"mafi", r"carabinier", r"polizia", r"procura", r"indagat", r"indagin",
            r"condann", r"process[oi]\b", r"sequestr", r"incident", r"ferit[oia]\b", r"aggredit",
            r"aggression", r"violenz", r"truff", r"spar[ao]\b", r"sparatori", r"incendi",
@@ -201,8 +208,9 @@ def leggi_feed(fonte):
     try:
         root = ET.fromstring(scarica(fonte["url"]).strip())
     except Exception as e:
-        print(f"ERRORE {fonte['nome']}: {str(e)[:80]}")
-        return fonte, []
+        errore = str(e)[:100]
+        print(f"ERRORE {fonte['nome']}: {errore}")
+        return fonte, [], errore
     articoli = []
     voci = list(root.iter("item")) or list(root.iter("{%s}entry" % NS["atom"]))
     for it in voci:
@@ -228,22 +236,33 @@ def leggi_feed(fonte):
                          "img": https(immagine(it)), "_categorie": " ".join(categorie),
                          "_filtra": fonte["filtra"]})
     print(f"ok     {fonte['nome']}: {len(articoli)} articoli nel feed")
-    return fonte, articoli
+    return fonte, articoli, None if articoli else "feed letto ma senza articoli validi"
 
 
 # ---------------------------------------------------------------------------
 # Classificazione
 # ---------------------------------------------------------------------------
+def parole_trovate(r, testo):
+    """Le parole intere che corrispondono (es. "archeolog" -> "archeologico")."""
+    return [testo[m.start():m.end() + len(re.match(r"\w*", testo[m.end():]).group())].lower()
+            for m in r.finditer(testo)]
+
+
 def classifica(a):
-    """Assegna tema e provincia. Restituisce None se l'articolo non è a tema turismo."""
+    """Assegna tema e provincia. Restituisce None se l'articolo non è a tema turismo
+    (il motivo resta in a["_motivo"], le parole trovate in a["_parole"])."""
     testo = f"{a['titolo']} {a['titolo']} {a['desc']} {a.pop('_categorie')}"   # il titolo conta doppio
-    punti = {t: len(r.findall(testo)) for t, r in R_TEMI.items()}
+    trovate = {t: parole_trovate(r, testo) for t, r in R_TEMI.items()}
+    punti = {t: len(v) for t, v in trovate.items()}
     turismo = sum(punti.values())
-    escluse = len(R_ESCLUDI.findall(testo))
+    escluse = parole_trovate(R_ESCLUDI, testo)
     filtra = a.pop("_filtra")
+    a["_parole"] = (sorted({w for v in trovate.values() for w in v}), sorted(set(escluse)))
     if filtra and turismo == 0:
+        a["_motivo"] = "nessuna parola turistica"
         return None
-    if escluse and escluse >= turismo:
+    if escluse and len(escluse) >= turismo:
+        a["_motivo"] = "cronaca/politica/sport"
         return None
     a["tema"] = max(punti, key=punti.get) if turismo else "Viaggi e turismo"
     prov = {p: len(r.findall(testo)) for p, r in R_PROVINCE.items()}
@@ -400,11 +419,131 @@ def articoli_precedenti():
         return []
 
 
-def main():
-    with ThreadPoolExecutor(8) as ex:
-        risultati = list(ex.map(leggi_feed, FONTI))
+# ---------------------------------------------------------------------------
+# Riepilogo: per fonte e (con --dettagli) per articolo. Su GitHub Actions finisce anche
+# nella pagina dell'esecuzione (Actions -> esecuzione -> Summary).
+# ---------------------------------------------------------------------------
+def riepilogo(risultati, esiti, salvati, dettagli):
+    righe = []
+    for fonte, lista, errore in risultati:
+        miei = [e for e in esiti if e["fonte"] == fonte["nome"]]
+        tenuti = [e for e in miei if e["esito"] == "tenuto"]
+        righe.append({
+            "fonte": fonte["nome"], "feed": len(lista), "tenuti": len(tenuti),
+            "scartati": len(miei) - len(tenuti),
+            "luogo": sum(1 for e in tenuti if e["luogo"]),
+            "stato": "ERRORE: " + errore if errore and not lista else "ok",
+        })
 
-    nuovi = [c for _, lista in risultati for a in lista if (c := classifica(a))]
+    print("\n" + "=" * 78)
+    print(f"{'FONTE':18} {'NEL FEED':>8} {'TENUTI':>7} {'SCARTATI':>9} {'CON LUOGO':>10}   STATO")
+    for r in righe:
+        print(f"{r['fonte'][:18]:18} {r['feed']:>8} {r['tenuti']:>7} {r['scartati']:>9} {r['luogo']:>10}   {r['stato']}")
+    motivi = Counter(e["motivo"] for e in esiti if e["esito"] != "tenuto")
+    print("Motivi di scarto:", dict(motivi) or "nessuno")
+    print("Temi degli articoli tenuti:", dict(Counter(e["tema"] for e in esiti if e["esito"] == "tenuto")))
+    if salvati is not None:
+        print(f"Nel file: {salvati} articoli (compresi quelli dei giri precedenti)")
+    print("=" * 78)
+
+    if dettagli:
+        for e in sorted(esiti, key=lambda e: (e["esito"] != "tenuto", e["fonte"])):
+            if e["esito"] == "tenuto":
+                print(f"\n[TENUTO]   {e['fonte']} | {e['tema']} | luogo: {e['luogo'] or '-'}")
+            else:
+                print(f"\n[SCARTATO] {e['fonte']} | {e['motivo']}")
+            print(f"           {e['titolo']}")
+            if e["turismo"] or e["escluse"]:
+                print(f"           parole turismo: {', '.join(e['turismo']) or '-'}"
+                      f" | parole escluse: {', '.join(e['escluse']) or '-'}")
+
+    file_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if file_summary:
+        cella = lambda t: str(t).replace("|", "/").replace("\n", " ")
+        md = ["## Raccolta articoli", "",
+              "| Fonte | Nel feed | Tenuti | Scartati | Con luogo | Stato |", "|---|---:|---:|---:|---:|---|"]
+        md += [f"| {r['fonte']} | {r['feed']} | {r['tenuti']} | {r['scartati']} | {r['luogo']} | {cella(r['stato'])} |"
+               for r in righe]
+        md += ["", f"**Motivi di scarto:** {', '.join(f'{k}: {v}' for k, v in motivi.items()) or 'nessuno'}"]
+        if salvati is not None:
+            md += [f"**Nel file:** {salvati} articoli"]
+        for titolo, gruppo in (("Articoli tenuti", "tenuto"), ("Articoli scartati", "scartato")):
+            sel = [e for e in esiti if (e["esito"] == "tenuto") == (gruppo == "tenuto")][:300]
+            md += ["", f"<details><summary>{titolo} ({len(sel)})</summary>", "",
+                   "| Fonte | Titolo | " + ("Tema | Luogo |" if gruppo == "tenuto" else "Motivo |") + " Parole |",
+                   "|---|---|" + ("---|---|" if gruppo == "tenuto" else "---|") + "---|"]
+            for e in sel:
+                parole = ", ".join(e["turismo"]) + (" / escluse: " + ", ".join(e["escluse"]) if e["escluse"] else "")
+                mezzo = (f"{cella(e['tema'])} | {cella(e['luogo'] or '-')}" if gruppo == "tenuto"
+                         else cella(e["motivo"]))
+                md.append(f"| {e['fonte']} | [{cella(e['titolo'])}]({e['link']}) | {mezzo} | {cella(parole)} |")
+            md += ["", "</details>"]
+        with open(file_summary, "a", encoding="utf-8") as f:
+            f.write("\n".join(md) + "\n")
+
+
+def argomenti():
+    p = argparse.ArgumentParser(description="Raccoglie gli articoli turistici dai feed RSS.")
+    p.add_argument("--prova", action="store_true",
+                   help="legge e filtra tutte le fonti senza salvare il file degli articoli")
+    p.add_argument("--dettagli", action="store_true",
+                   help="mostra ogni articolo: tenuto o scartato, perché, parole trovate e luogo")
+    p.add_argument("--fonte", help="prova solo le fonti il cui nome contiene questo testo (non salva)")
+    p.add_argument("--feed", help="prova un feed non ancora in elenco, es. https://www.messinatoday.it/rss (non salva)")
+    p.add_argument("--non-filtrare", action="store_true",
+                   help="con --feed: trattalo come sito turistico (come filtra=False)")
+    return p.parse_args()
+
+
+def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # accenti anche su Windows
+    except Exception:
+        pass
+    arg = argomenti()
+
+    fonti = FONTI
+    if arg.feed:
+        fonti = [{"nome": "Feed di prova", "url": arg.feed, "filtra": not arg.non_filtrare}]
+    elif arg.fonte:
+        fonti = [f for f in FONTI if arg.fonte.lower() in f["nome"].lower()]
+        if not fonti:
+            sys.exit(f"Nessuna fonte contiene '{arg.fonte}'. Fonti: {', '.join(f['nome'] for f in FONTI)}")
+    prova = bool(arg.prova or arg.feed or arg.fonte)
+    if prova:
+        print("MODALITÀ PROVA: il file degli articoli non viene modificato\n")
+
+    with ThreadPoolExecutor(8) as ex:
+        risultati = list(ex.map(leggi_feed, fonti))
+
+    # Classificazione, annotando l'esito di ogni articolo per il riepilogo
+    limite = (datetime.now(timezone.utc) - timedelta(days=GIORNI)).isoformat(timespec="minutes")
+    nuovi, esiti = [], []
+    for _, lista, _ in risultati:
+        for a in lista:
+            titolo, link, fonte = a["titolo"], a["link"], a["fonte"]
+            c = classifica(a)
+            turismo, escluse = a.pop("_parole")
+            esito = {"fonte": fonte, "titolo": titolo, "link": link, "turismo": turismo, "escluse": escluse,
+                     "esito": "scartato", "motivo": a.pop("_motivo", None), "tema": None, "luogo": None}
+            if c and c["data"] < limite:
+                esito["motivo"] = f"più vecchio di {GIORNI} giorni"
+            elif c:
+                luogo = trova_luogo(c["titolo"], c["desc"])
+                esito.update(esito="tenuto", tema=c["tema"], luogo=luogo and luogo["luogo"], id=c["id"])
+                nuovi.append(c)
+            esiti.append(esito)
+
+    # Stessa notizia da più fonti (o ripetuta): nel riepilogo resta tenuta solo la prima
+    unici = {a["id"] for a in togli_doppioni(sorted((dict(a) for a in nuovi), key=lambda a: a["data"], reverse=True))}
+    for e in esiti:
+        if e["esito"] == "tenuto" and e["id"] not in unici:
+            e.update(esito="scartato", motivo="doppione di un altro articolo")
+
+    if prova:
+        riepilogo(risultati, esiti, None, arg.dettagli)
+        return
+
     vecchi = articoli_precedenti()
     print(f"nuovi a tema turismo: {len(nuovi)}")
 
@@ -412,7 +551,6 @@ def main():
     noti = {a["id"] for a in vecchi}
     tutti = vecchi + [a for a in nuovi if a["id"] not in noti]
 
-    limite = (datetime.now(timezone.utc) - timedelta(days=GIORNI)).isoformat(timespec="minutes")
     tutti = [a for a in tutti if a["data"] >= limite]
     tutti.sort(key=lambda a: a["data"], reverse=True)
     tutti = togli_doppioni(tutti)[:MASSIMO_ARTICOLI]
@@ -430,17 +568,18 @@ def main():
     adesso = datetime.now(timezone.utc).isoformat(timespec="minutes")
     uscita = {
         "aggiornato": adesso,
-        "fonti": [{"nome": f["nome"], "articoli_nel_feed": len(l), "ok": bool(l)} for f, l in risultati],
+        "fonti": [{"nome": f["nome"], "articoli_nel_feed": len(l), "ok": bool(l)} for f, l, _ in risultati],
         "temi": list(TEMI),
-        "articoli": tutti,
+        "articoli": [{k: v for k, v in a.items() if not k.startswith("_")} for a in tutti],
     }
     os.makedirs(os.path.dirname(USCITA), exist_ok=True)
     with open(USCITA, "w", encoding="utf-8") as f:
         json.dump(uscita, f, ensure_ascii=False, separators=(",", ":"))
     print(f"salvati {len(tutti)} articoli in {os.path.normpath(USCITA)}")
-    print("per tema:", dict(Counter(a["tema"] for a in tutti)))
 
-    if not any(l for _, l in risultati):
+    riepilogo(risultati, esiti, len(tutti), arg.dettagli)
+
+    if not any(l for _, l, _ in risultati):
         print("ATTENZIONE: nessun feed raggiungibile")
         if not vecchi:
             sys.exit(1)
