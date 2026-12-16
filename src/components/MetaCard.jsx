@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { categorie } from '../data/mete.js'
 import { fotoMeta } from '../data/destinazioni.js'
+import PulsantePreferito from './PulsantePreferito.jsx'
 
 const nomeCategoria = (id) => categorie.find((c) => c.id === id)?.nome ?? id
 
@@ -36,15 +37,7 @@ export default function MetaCard({ meta, preferito, onTogglePreferito, numeroEve
             <span className="badge ms-1">{meta.provincia}</span>
           </div>
           {onTogglePreferito && (
-            <button
-              type="button"
-              className="preferito"
-              onClick={() => onTogglePreferito(meta.id)}
-              aria-pressed={preferito}
-              aria-label={preferito ? `Rimuovi ${meta.nome} dai preferiti` : `Aggiungi ${meta.nome} ai preferiti`}
-            >
-              {preferito ? '❤️' : '🤍'}
-            </button>
+            <PulsantePreferito preferito={preferito} nome={meta.nome} onToggle={() => onTogglePreferito(meta.id)} />
           )}
         </div>
         <p className="mb-0">{meta.descrizione}</p>

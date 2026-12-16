@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, Circle, CircleMarker, Tooltip, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Popup, Circle, CircleMarker, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useArticoli } from '../hooks/useArticoli.js'
@@ -8,6 +8,7 @@ import { useOnline } from '../hooks/useOnline.js'
 import ZoomConCtrl from '../components/ZoomConCtrl.jsx'
 import SchedaEvento from '../components/SchedaEvento.jsx'
 import CercaVicino from '../components/CercaVicino.jsx'
+import GruppiMappa from '../components/GruppiMappa.jsx'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 import { distanzaKm, testoDistanza } from '../data/luoghi.js'
 
@@ -23,16 +24,6 @@ const LIMITI = [
   [32.5, 8.5], //  sud-ovest
   [42.5, 19.5] //  nord-est
 ]
-
-// Segnaposto rotondo con il numero di articoli: più articoli, cerchio più grande
-function icona(numero) {
-  const lato = Math.round(28 + Math.min(numero, 20) * 1.5)
-  return L.divIcon({
-    className: 'pin-mappa',
-    html: `<span>${numero}</span>`,
-    iconSize: [lato, lato]
-  })
-}
 
 // Popup con la scheda. Leaflet sposta la mappa per far entrare il popup quando si apre, ma
 // il contenuto React arriva un attimo dopo (e cambia altezza passando da un articolo
@@ -137,8 +128,7 @@ export default function Mappa() {
     <main className="container py-8">
       <h1 className="text-3xl fw-bold mb-1">Mappa degli eventi</h1>
       <p className="fg-secondary mb-4">
-        Gli eventi collocati nel comune o nella località di cui parlano. Tocca un cerchio per aprire la scheda;
-        per lo zoom usa i pulsanti + e −, Ctrl + rotella del mouse o, sul telefono, due dita.
+        Gli eventi collocati nel comune o nella località di cui parlano.
       </p>
 
       <div className="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtra per tema">
@@ -203,16 +193,13 @@ export default function Mappa() {
             </>
           )}
 
-          {luoghi.map((l) => {
-            const chiave = `${l.lat},${l.lon}`
-            // con una ricerca attiva, i luoghi fuori dal raggio restano ma sbiaditi
-            const fuori = centro && !luoghiDentro.has(chiave)
-            return (
-              <Marker key={chiave} position={[l.lat, l.lon]} icon={icona(l.articoli.length)} opacity={fuori ? 0.35 : 1}>
-                <PopupScheda luogo={l} />
-              </Marker>
-            )
-          })}
+          {/* da lontano gruppi col numero di eventi della zona, da vicino i segnalini;
+              con una ricerca attiva, i luoghi fuori dal raggio restano ma sbiaditi */}
+          <GruppiMappa
+            luoghi={luoghi}
+            fuori={(l) => Boolean(centro) && !luoghiDentro.has(`${l.lat},${l.lon}`)}
+            popup={(l) => <PopupScheda luogo={l} />}
+          />
         </MapContainer>
       </div>
 

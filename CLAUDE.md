@@ -44,6 +44,10 @@ src/components/   Navbar (+.css, flottante a vetro), SwitchTema (+.css, stile iO
                   Trinacria (logo SVG originale), MetaCard, ArticoloCard,
                   SchedaEvento (+.css, scheda del pin), ZoomConCtrl (Ctrl+rotella sulla mappa),
                   FiltroCategorie, CercaVicino (Mappa: GPS o località + raggio 5-30 km)
+                  PulsantePreferito (cuore heart/heart-fill), segnalino.js (pin geo-alt-fill,
+                  per tutte le mappe; pallino giallo col numero se più articoli nello stesso punto),
+                  GruppiMappa (Mappa: sotto lo zoom 11 cerchio col totale se gli articoli sono più di 1;
+                  scritto a mano, senza leaflet.markercluster)
 src/hooks/        useArticoli (scaricato una volta), useStatoSessione (filtri che restano tornando
                   indietro), useTema, usePreferiti, useOnline
 src/data/         mete.js (23 mete: comuni, wiki, foto), destinazioni.js (foto, eventi della meta),

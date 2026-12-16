@@ -1,6 +1,7 @@
-import { MapContainer, TileLayer, CircleMarker, Tooltip } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Tooltip } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { segnalino } from './segnalino.js'
 
 // Piccola mappa per le schede: uno o più punti [{ lat, lon, nome }].
 // Con un punto si centra su quello, con più punti li inquadra tutti.
@@ -19,14 +20,9 @@ export default function MappaPiccola({ punti, zoom = 12 }) {
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {punti.map((p) => (
-          <CircleMarker
-            key={`${p.lat},${p.lon}`}
-            center={[p.lat, p.lon]}
-            radius={punti.length === 1 ? 10 : 7}
-            pathOptions={{ color: '#fff', weight: 3, fillColor: '#c2410c', fillOpacity: 1 }}
-          >
-            {p.nome && punti.length > 1 && <Tooltip>{p.nome}</Tooltip>}
-          </CircleMarker>
+          <Marker key={`${p.lat},${p.lon}`} position={[p.lat, p.lon]} icon={segnalino()}>
+            {p.nome && punti.length > 1 && <Tooltip direction="top">{p.nome}</Tooltip>}
+          </Marker>
         ))}
       </MapContainer>
     </div>

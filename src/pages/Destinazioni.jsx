@@ -7,6 +7,7 @@ import { useStatoSessione } from '../hooks/useStatoSessione.js'
 import { useRipristinaScroll } from '../hooks/useRipristinaScroll.js'
 import FiltroCategorie from '../components/FiltroCategorie.jsx'
 import MetaCard from '../components/MetaCard.jsx'
+import iconaCuorePieno from 'bootstrap-icons/icons/heart-fill.svg?raw'
 
 export default function Destinazioni() {
   // Ricerca e filtri restano uguali tornando indietro dalla scheda di una città
@@ -41,7 +42,7 @@ export default function Destinazioni() {
   return (
     <main className="container py-8">
       <h1 className="text-3xl fw-bold mb-1">Destinazioni</h1>
-      <p className="fg-secondary mb-6">Città, borghi e luoghi della Sicilia: apri una scheda per scoprirla e vedere gli eventi.</p>
+      <p className="fg-secondary mb-6">Città, borghi e luoghi della Sicilia: una vista panoramica.</p>
 
       <div className="ricerca-mete mb-6">
         <input
@@ -58,11 +59,12 @@ export default function Destinazioni() {
         <FiltroCategorie attiva={categoria} onCambia={setCategoria} />
         <button
           type="button"
-          className={`btn btn-sm theme-primary ${soloPreferiti ? 'btn-solid' : 'btn-outline'}`}
+          className={`btn btn-sm theme-primary d-inline-flex align-items-center gap-1 ${soloPreferiti ? 'btn-solid' : 'btn-outline'}`}
           onClick={() => setSoloPreferiti((v) => !v)}
           aria-pressed={soloPreferiti}
         >
-          ❤️ Solo preferiti <span className="badge ms-1">{preferiti.length}</span>
+          <span className="icona icona-cuore" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconaCuorePieno }} />
+          Solo preferiti <span className="badge ms-1">{preferiti.length}</span>
         </button>
       </div>
 

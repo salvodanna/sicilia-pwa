@@ -143,7 +143,7 @@ TEMI = {
 ESCLUDI_SEMPRE = [r"emergenz", r"ospedal", r"arrest", r"omicid", r"uccis", r"rapin", r"spaccio", r"drog[ah]",
                   r"indagat", r"condann", r"sequestr", r"aggredit", r"aggression", r"violenz",
                   r"truff", r"sparatori", r"annegat", r"tribunale", r"giudice", r"consiglio comunale",
-                  r"elezion", r"campionato", r"allenator", r"serie [abcd]\b", r"fc\b", r"derby", r"sanità", r"tomb", r"accordo", r"carburant"]
+                  r"elezion", r"campionato", r"allenator", r"serie [abcd]\b", r"fc\b", r"derby", r"sanità", r"tomb", r"accordo", r"carburant", r"dissest"]
 
 # ESCLUDI: parole che possono comparire anche in articoli turistici ("Festa dei Morti",
 # "museo antimafia", "l'assessore presenta il calendario degli eventi"). Scartano

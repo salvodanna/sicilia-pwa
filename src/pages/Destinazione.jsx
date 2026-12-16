@@ -8,6 +8,7 @@ import { useIndietro } from '../hooks/useIndietro.js'
 import { useRipristinaScroll } from '../hooks/useRipristinaScroll.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 import MappaPiccola from '../components/MappaPiccola.jsx'
+import PulsantePreferito from '../components/PulsantePreferito.jsx'
 
 const nomeCategoria = (id) => categorie.find((c) => c.id === id)?.nome ?? id
 
@@ -73,15 +74,7 @@ export default function Destinazione() {
         <div className="col-12 lg:col-7">
           <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
             <p className="text-lg mb-0">{meta.descrizione}</p>
-            <button
-              type="button"
-              className="preferito"
-              onClick={() => toggle(meta.id)}
-              aria-pressed={preferito}
-              aria-label={preferito ? `Rimuovi ${meta.nome} dai preferiti` : `Aggiungi ${meta.nome} ai preferiti`}
-            >
-              {preferito ? '❤️' : '🤍'}
-            </button>
+            <PulsantePreferito preferito={preferito} nome={meta.nome} onToggle={() => toggle(meta.id)} />
           </div>
           <h2 className="text-lg fw-bold mb-2">Da non perdere</h2>
           <ul className="mb-4 ps-4">
