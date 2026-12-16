@@ -25,7 +25,7 @@ export default function App() {
       </Routes>
 
       <footer className="border-top py-6 text-center text-sm">
-        Scopri la Sicilia · PWA di esempio con React e Bootstrap 6
+        Sicily Compass · PWA
       </footer>
     </HashRouter>
   )

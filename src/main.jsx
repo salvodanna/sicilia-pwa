@@ -4,6 +4,8 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import '@fontsource-variable/playfair-display'
 import '@fontsource-variable/nunito-sans'
 import '@fontsource-variable/urbanist'
+import '@fontsource/dm-serif-display'
+import '@fontsource-variable/dm-sans'
 import './index.css'
 
 // Bootstrap 6: CSS

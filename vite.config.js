@@ -7,16 +7,19 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://TUO-UTENTE.github.io/sicilia-pwa/
 const REPO_NAME = 'sicilia-pwa'
 
+const CACHE_OFFLINE = false
+
 export default defineConfig(({ mode }) => ({
   // In sviluppo (npm run dev) serve dalla radice; build e preview usano il sottopercorso
   base: mode === 'production' ? `/${REPO_NAME}/` : '/',
   plugins: [
     react(),
     VitePWA({
+      selfDestroying: !CACHE_OFFLINE,
       registerType: 'autoUpdate',
       includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Scopri la Sicilia',
+        name: 'Sicily Compass',
         short_name: 'Sicilia',
         description: 'Guida turistica alla Sicilia: mete, borghi, mare e sapori.',
         lang: 'it',

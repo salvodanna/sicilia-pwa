@@ -31,12 +31,12 @@ export default function Navbar() {
       <div className="container">
         <NavLink to="/" className="navbar-brand fw-bold fg-primary" aria-label="Scopri la Sicilia, pagina iniziale">
           {/* su telefono resta solo il sole, per lasciare spazio ai link */}
-          ☀️ <span className="d-none sm:d-inline"> Sicily Near Me</span>
+          ☀️<span className="d-none sm:d-inline"> SICILY COMPASS</span>
         </NavLink>
 
         <ul className="navbar-nav ms-auto me-1">
           <li className="nav-item">
-            <NavLink to="/" end className="nav-link">Mete</NavLink>
+            <NavLink to="/" end className="nav-link">Destinazioni</NavLink>
           </li>
           <li className="nav-item">
             <NavLink to="/eventi" className="nav-link">Eventi</NavLink>

@@ -22,19 +22,19 @@ const IMMAGINI = [
   {
     src: foto1,
     titolo: 'Etna',
-    testo: 'Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.',
-    descrizione: 'Isole Eolie'
+    testo: "Escursioni ai crateri, boschi e cantine sulle pendici del vulcano più alto d'Europa.",
+    descrizione: 'Etna panorama'
   },
   {
     src: foto2,
     titolo: 'Palermo',
-    testo: 'Dalle spiagge di San Vito Lo Capo alle calette della riserva dello Zingaro.',
+    testo: 'Dalle spiagge al centro storico, la splendida Cattedrale e le innumerevoli bellezze artistiche',
     descrizione: 'Costa siciliana'
   },
   {
     src: foto3,
     titolo: "Isole Eolie",
-    testo: "Escursioni ai crateri, boschi e cantine sulle pendici del vulcano più alto d'Europa.",
+    testo: "Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.",
     descrizione: 'Etna al crepuscolo'
   },  
   {
@@ -46,25 +46,25 @@ const IMMAGINI = [
   {
     src: foto5,
     titolo: 'Agrigento',
-    testo: 'Dalle spiagge di San Vito Lo Capo alle calette della riserva dello Zingaro.',
+    testo: 'La storia passa da qui e dai suoi Templi.',
     descrizione: 'Costa siciliana'
   },
   {
     src: foto6,
     titolo: "Marsala",
-    testo: "Escursioni ai crateri, boschi e cantine sulle pendici del vulcano più alto d'Europa.",
+    testo: "...",
     descrizione: 'Etna al crepuscolo'
   },
   {
     src: foto7,
     titolo: 'Gole dell\'Alcantara',
-    testo: 'Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.',
+    testo: '...',
     descrizione: 'Isole Eolie'
   },
   {
     src: foto8,
     titolo: 'Calanchi del Cannizzola',    
-    testo: 'Le Eolie tra mare cristallino, terme naturali e lo spettacolo di Stromboli.',
+    testo: '...',
     descrizione: 'Isole Eolie'
   }
 ]
@@ -113,7 +113,7 @@ export default function Hero({ cerca, onCerca }) {
         {/* Le scritte di tutte le immagini stanno una sopra l'altra: è visibile solo
             quella dell'immagine attiva, e l'altezza non "salta" cambiando immagine */}
         {/* titolo della pagina per motori di ricerca e screen reader (non si vede) */}
-        <h1 className="visually-hidden">Scopri la Sicilia</h1>
+        <h1 className="visually-hidden">Sicily Compass</h1>
         <div className="hero-scritte mb-6">
           {IMMAGINI.map((img, i) => (
             <div key={img.src} className={`hero-scritta ${i === attiva ? 'attiva' : ''}`} aria-hidden={i !== attiva}>
