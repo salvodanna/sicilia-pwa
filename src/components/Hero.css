@@ -3,7 +3,7 @@
   position: relative;
   overflow: hidden;
   color: #fff;
-  min-height: 26rem;
+  min-height: 32rem;
   display: flex;
   align-items: center;
   background-color: #1c1917; /* visibile mentre le immagini si caricano */

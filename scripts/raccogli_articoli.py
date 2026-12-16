@@ -33,12 +33,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
+import dettagli_evento   # scripts/dettagli_evento.py: data, ora e posto dell'evento dalla pagina
+
 CARTELLA = os.path.dirname(os.path.abspath(__file__))
 USCITA = os.path.join(CARTELLA, "..", "public", "data", "articoli.json")
 
 GIORNI = int(os.environ.get("GIORNI", 10))
 MASSIMO_ARTICOLI = 300
-MAX_IMMAGINI_PER_GIRO = 40   # pagine da aprire per cercare l'immagine mancante
+MAX_PAGINE_PER_GIRO = 80     # pagine di articoli da aprire a ogni giro (data dell'evento, immagine)
 USER_AGENT = "Mozilla/5.0 (compatible; SiciliaPWA/1.0)"
 
 # ---------------------------------------------------------------------------
@@ -61,6 +63,23 @@ FONTI = [
     {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                      "filtra": True},
     {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                    "filtra": True},
     {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "filtra": True},
+    {"nome": "MessinaToday",     "url": "https://www.messinatoday.it/rss",                   "filtra": True},
+    {"nome": "SiracusaNews",     "url": "https://www.siracusanews.it/feed/",                 "filtra": True},
+    {"nome": "EnnaPress",        "url": "https://www.ennapress.it/feed/",                    "filtra": True},
+    {"nome": "il Fatto Nisseno", "url": "https://www.ilfattonisseno.it/feed/",               "filtra": True,
+     # notizie nazionali d'agenzia ripubblicate dal sito
+     "escludi_categorie": ["Top News Italpress", "adnkronos", "Ultim'ora", "ultimora"]},
+    # Siti turistici e locali (Madonie, Cefalù)
+    # "in_evidenza": testo del badge; nella pagina Eventi questi articoli stanno in cima
+    {"nome": "Visit Sicily",     "url": "https://www.visitsicily.info/feed/",                "filtra": False,
+     "in_evidenza": "Visit Sicily"},
+    {"nome": "Visit Sicily Eventi", "url": "https://www.visitsicily.info/evento-new/feed/",   "filtra": False,
+     "in_evidenza": "Visit Sicily"},
+    {"nome": "SiciliaFan",       "url": "https://www.siciliafan.it/feed/",                   "filtra": False},
+    {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                 "filtra": True,
+     "escludi_categorie": ["Sicilia by Italpress"]},
+    {"nome": "Madonie Live",     "url": "https://www.madonielive.com/feed/",                 "filtra": True},
+    {"nome": "CefalùNews",       "url": "https://www.cefalunews.org/feed/",                  "filtra": True},
 ]
 
 # ---------------------------------------------------------------------------
@@ -80,7 +99,10 @@ FONTI = [
 # parole come prima. Per vedere le categorie usate da ogni fonte:
 #   python scripts/raccogli_articoli.py --prova
 # ---------------------------------------------------------------------------
-CATEGORIE_ESCLUSE = ["Cronaca", "Attualità", "Politica", "Sport", "Necrologi"]
+CATEGORIE_ESCLUSE = ["Cronaca", "Attualità", "Politica", "Sport", "Necrologi", "Necrologie",
+                     "Giudiziaria", "Giustizia",
+                     # articoli d'agenzia che il sito stesso segna da non indicizzare
+                     "noindex"]
 
 # ---------------------------------------------------------------------------
 # TEMI: ogni parola è l'inizio di una parola nel testo ("archeolog" trova
@@ -235,6 +257,11 @@ def data_iso(testo):
     return d.astimezone(timezone.utc).isoformat(timespec="minutes")
 
 
+# Frase automatica di WordPress (es. Visit Sicily) che finisce nell'anteprima: si toglie
+# (sempre in fondo; anche già tagliata a metà dall'anteprima accorciata)
+R_WORDPRESS = re.compile(r"(?is)\s*(?:<p>\s*)?The post \S.*$")
+
+
 def leggi_feed(fonte):
     try:
         root = ET.fromstring(scarica(fonte["url"]).strip())
@@ -260,6 +287,7 @@ def leggi_feed(fonte):
             data = data_iso(it.findtext("pubDate") or it.findtext("{http://purl.org/dc/elements/1.1/}date"))
             desc = it.findtext("description") or ""
             categorie = [c.text or "" for c in it.findall("category")]
+        desc = R_WORDPRESS.sub("", desc)
         if not titolo or not link.startswith("http") or not data:
             continue
         articoli.append({"titolo": titolo, "link": link.strip(), "fonte": fonte["nome"],
@@ -331,6 +359,10 @@ def classifica(a):
         a["_motivo"] = "parole escluse più forti di quelle turistiche"
         return None
     a["tema"] = max(punti, key=punti.get) if turismo else "Viaggi e turismo"
+    if fonte.get("in_evidenza"):
+        a["in_evidenza"] = fonte["in_evidenza"]
+    else:
+        a.pop("in_evidenza", None)
     prov = {p: len(r.findall(testo)) for p, r in R_PROVINCE.items()}
     a["provincia"] = max(prov, key=prov.get) if max(prov.values()) else "Sicilia"
     a["id"] = hashlib.sha1(re.sub(r"\W+", "", a["titolo"].lower()).encode()).hexdigest()[:12]
@@ -439,14 +471,19 @@ def parole(t):
 
 
 def togli_doppioni(articoli):
-    """Titoli con metà delle parole in comune = stessa notizia: resta la prima (la più recente)."""
+    """Titoli con metà delle parole in comune = stessa notizia: resta la prima (la più recente),
+    a meno che l'altra venga da una fonte in evidenza (es. Visit Sicily)."""
     tenuti = []
     for a in articoli:
         p = parole(a["titolo"])
         doppio = next((t for t in tenuti
                        if p and len(p & t["_p"]) / len(p | t["_p"]) >= 0.5), None)
         if doppio:
-            if not doppio.get("img") and a.get("img"):
+            if a.get("in_evidenza") and not doppio.get("in_evidenza"):
+                a["_p"] = doppio["_p"]
+                a["img"] = a.get("img") or doppio.get("img")
+                tenuti[tenuti.index(doppio)] = a
+            elif not doppio.get("img") and a.get("img"):
                 doppio["img"] = a["img"]
             continue
         a["_p"] = p
@@ -457,21 +494,45 @@ def togli_doppioni(articoli):
 
 
 # ---------------------------------------------------------------------------
-# Immagine mancante: si prende la copertina (og:image) dalla pagina dell'articolo
+# Pagina dell'articolo, aperta una volta sola per articolo: data, ora e posto dell'evento,
+# un estratto per la scheda nella PWA e, se manca, la copertina (og:image)
 # ---------------------------------------------------------------------------
-def og_image(url):
-    try:
-        h = scarica(url, limite=300_000, timeout=15).decode("utf8", "ignore")
-        h = h.split("</head>")[0]
-        for pat in (r'<meta[^>]+property=["\']og:image(?::url)?["\'][^>]*content=["\']([^"\']+)',
-                    r'<meta[^>]+content=["\']([^"\']+)["\'][^>]*property=["\']og:image',
-                    r'<meta[^>]+name=["\']twitter:image["\'][^>]*content=["\']([^"\']+)'):
-            m = re.search(pat, h, re.I)
-            if m and not re.search(r"logo|placeholder|default", m.group(1), re.I):
-                return https(m.group(1))
-    except Exception:
-        pass
+def og_image(pagina):
+    h = pagina.split("</head>")[0]
+    for pat in (r'<meta[^>]+property=["\']og:image(?::url)?["\'][^>]*content=["\']([^"\']+)',
+                r'<meta[^>]+content=["\']([^"\']+)["\'][^>]*property=["\']og:image',
+                r'<meta[^>]+name=["\']twitter:image["\'][^>]*content=["\']([^"\']+)'):
+        m = re.search(pat, h, re.I)
+        # niente loghi o intestazioni del sito ("cropped-...-header.jpg" su WordPress)
+        if m and not re.search(r"logo|placeholder|default|header|site-?icon", m.group(1), re.I):
+            return https(m.group(1))
     return None
+
+
+def leggi_pagina(a):
+    """Aggiunge all'articolo quando/dove/estratto. Restituisce False se la pagina non si apre."""
+    try:
+        pagina = scarica(a["link"], limite=2_000_000, timeout=20).decode("utf8", "ignore")
+    except Exception:
+        a["pagina_errori"] = a.get("pagina_errori", 0) + 1
+        return False
+    if not a.get("img") or re.search(r"cropped-.*header|logo", a["img"], re.I):
+        a["img"] = og_image(pagina)
+    try:
+        trovati = dettagli_evento.dettagli(pagina, a["titolo"], a.get("desc", ""), a["data"][:10], a.get("tema"))
+    except Exception as e:                       # un sito strano non deve fermare la raccolta
+        print(f"dettagli non letti ({str(e)[:60]}): {a['link']}")
+        trovati = {}
+    for k in ("quando", "dove", "estratto"):
+        a.pop(k, None)
+    a.update(trovati)
+    # "Gangi, Palermo" (Visit Sicily elenca anche la provincia): basta il comune
+    if a.get("dove") and "," in a["dove"]:
+        parti = [p for p in a["dove"].split(", ") if p != a.get("provincia")]
+        a["dove"] = ", ".join(parti) or a["dove"]
+    a["dettagli_cercati"] = 1                    # non riaprire la pagina a ogni giro
+    a.pop("pagina_errori", None)
+    return True
 
 
 def ancora_valido(a):
@@ -487,6 +548,11 @@ def ancora_valido(a):
     if classifica(copia) is None:
         return copia["_motivo"]
     a["tema"] = copia["tema"]              # il tema segue le parole attuali
+    a["desc"] = R_WORDPRESS.sub("", a.get("desc", "")).strip()
+    if "in_evidenza" in copia:             # anche l'evidenza segue l'elenco FONTI attuale
+        a["in_evidenza"] = copia["in_evidenza"]
+    else:
+        a.pop("in_evidenza", None)
     return None
 
 
@@ -696,11 +762,16 @@ def main():
         geolocalizza(a)
     print(f"con un luogo sulla mappa: {sum(1 for a in tutti if 'lat' in a)} su {len(tutti)}")
 
-    senza_img = [a for a in tutti if not a.get("img") and not a.get("img_cercata")][:MAX_IMMAGINI_PER_GIRO]
+    # Pagine degli articoli nuovi (e di quelli dei giri precedenti non ancora letti):
+    # al massimo 3 tentativi per pagina, se il sito non risponde
+    da_leggere = [a for a in tutti if not a.get("dettagli_cercati")
+                  and a.get("pagina_errori", 0) < 3][:MAX_PAGINE_PER_GIRO]
     with ThreadPoolExecutor(8) as ex:
-        for a, img in zip(senza_img, ex.map(lambda a: og_image(a["link"]), senza_img)):
-            a["img"] = img
-            a["img_cercata"] = 1          # non riprovare a ogni giro
+        lette = sum(ex.map(leggi_pagina, da_leggere))
+    for a in tutti:
+        a.pop("img_cercata", None)        # vecchio segno, sostituito da dettagli_cercati
+    con_data = sum(1 for a in tutti if a.get("quando"))
+    print(f"pagine lette: {lette} su {len(da_leggere)}; con la data dell'evento: {con_data} su {len(tutti)}")
 
     adesso = datetime.now(timezone.utc).isoformat(timespec="minutes")
     uscita = {

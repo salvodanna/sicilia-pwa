@@ -58,6 +58,18 @@
   font-size: 0.72rem;
   font-weight: 600;
 }
+/* Articoli in evidenza (es. Visit Sicily): etichetta in alto a sinistra, color mare */
+.scheda-evidenza {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--sicilia-mare);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
 .scheda-corpo {
   padding: 0.75rem 0.9rem 0.85rem;
 }
@@ -86,6 +98,12 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.scheda-evento .scheda-quando {
+  margin-top: 0.4rem;
+  color: var(--sicilia-arancio);
+  font-weight: 600;
+  font-size: 0.8rem;
 }
 .scheda-evento .scheda-fonte {
   margin-top: 0.4rem;

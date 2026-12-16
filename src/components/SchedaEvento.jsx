@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { iconaTema } from '../data/iconeTemi.js'
+import { quandoBreve } from '../data/quando.js'
 import './SchedaEvento.css'
 
 const formatoData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' })
@@ -37,6 +39,7 @@ export default function SchedaEvento({ luogo, onCambio }) {
           <span className="scheda-segnaposto" aria-hidden="true">{iconaTema(a.tema)}</span>
         )}
         <span className="scheda-tema">{a.tema}</span>
+        {a.in_evidenza && <span className="scheda-evidenza">📌 {a.in_evidenza}</span>}
       </div>
 
       <div className="scheda-corpo">
@@ -46,14 +49,15 @@ export default function SchedaEvento({ luogo, onCambio }) {
         </p>
         <h3 className="scheda-titolo">{a.titolo}</h3>
         {a.desc && <p className="scheda-desc">{a.desc}</p>}
+        {a.quando && <p className="scheda-quando">📅 {quandoBreve(a.quando)}</p>}
         <p className="scheda-fonte">
           {a.fonte} · {formatoData.format(new Date(a.data))}
         </p>
 
         <div className="scheda-azioni">
-          <a href={a.link} target="_blank" rel="noopener noreferrer" className="scheda-leggi">
-            Leggi l'articolo ↗
-          </a>
+          <Link to={`/articolo/${a.id}`} className="scheda-leggi">
+            Apri la scheda →
+          </Link>
           {totale > 1 && (
             <div className="scheda-nav" aria-label="Altri articoli in questo luogo">
               <button type="button" onClick={() => vai(-1)} aria-label="Articolo precedente">‹</button>

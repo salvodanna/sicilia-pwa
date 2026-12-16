@@ -1,4 +1,5 @@
 import { useTema } from '../hooks/useTema.js'
+import { useLingua } from '../i18n/Lingua.jsx'
 import './SwitchTema.css'
 
 // Icone ufficiali di Bootstrap Icons, importate come SVG: entra nel progetto solo il
@@ -9,6 +10,7 @@ import iconaLuna from 'bootstrap-icons/icons/moon-stars-fill.svg?raw'
 // Interruttore on/off in stile iOS: il pallino scorre e mostra il sole (chiaro) o la luna (scuro).
 export default function SwitchTema() {
   const { tema, toggle } = useTema()
+  const { t } = useLingua()
   const scuro = tema === 'dark'
 
   return (
@@ -16,8 +18,8 @@ export default function SwitchTema() {
       type="button"
       role="switch"
       aria-checked={scuro}
-      aria-label="Tema scuro"
-      title={scuro ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+      aria-label={t('tema.scuro')}
+      title={scuro ? t('tema.passaChiaro') : t('tema.passaScuro')}
       className={`switch-tema ${scuro ? 'scuro' : ''}`}
       onClick={toggle}
     >

@@ -39,16 +39,79 @@ body {
   background-color: light-dark(var(--sicilia-sabbia), #1a1410);
 }
 
+/* Filigrana: carta della Sicilia di Abraham Ortelius (XVI sec., pubblico dominio), fissa dietro
+   a tutte le pagine. Il file è in scala di grigi (carta bianca, linee scure):
+   - "multiply" fa sparire il bianco e lascia solo le linee, tinte di seppia dal filtro;
+   - nel tema scuro si inverte (linee chiare) e si usa "screen", che fa sparire il nero.
+   Per renderla più o meno visibile basta cambiare --filigrana-opacita. */
+:root {
+  --filigrana-opacita: 0.09;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('./assets/sfondo/mappa-sicilia-ortelius.jpg') center / cover no-repeat;
+  opacity: var(--filigrana-opacita);
+  mix-blend-mode: multiply;
+  filter: sepia(0.8);
+}
+[data-bs-theme='dark'] body::before {
+  --filigrana-opacita: 0.07;
+  mix-blend-mode: screen;
+  filter: invert(1) sepia(0.6);
+}
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
+/* ---------- Card delle destinazioni ---------- */
+.meta-card {
+  position: relative;
+  overflow: hidden;
+}
 .meta-cover {
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: var(--bs-bg-2, #eee);
+  transition: transform 0.4s ease;
+}
+.meta-card:hover .meta-cover {
+  transform: scale(1.03);
+}
+.meta-cover-emoji {
   display: grid;
   place-items: center;
   font-size: 3.5rem;
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
+}
+.meta-card:hover h2 {
+  text-decoration: underline;
+}
+/* "📅 3 eventi" sopra la foto */
+.meta-eventi {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
 }
 
 .preferito {
+  position: relative;
+  z-index: 2; /* sopra il link che copre tutta la card */
   border: 0;
   background: none;
   font-size: 1.4rem;
@@ -56,10 +119,72 @@ body {
   cursor: pointer;
 }
 
+/* ---------- Scheda di una destinazione ---------- */
+.destinazione-copertina {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  min-height: 16rem;
+  border-radius: var(--bs-border-radius-lg, 0.75rem);
+  overflow: hidden;
+  background: #1c1917;
+}
+.destinazione-copertina img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* nome della città sopra la foto, con una sfumatura scura per leggerlo */
+.destinazione-titolo {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 3rem 1.5rem 1.25rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+  color: #fff;
+}
+.destinazione-titolo h1 {
+  font-family: 'DM Serif Display', Georgia, serif;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.4);
+}
+.destinazione-credito {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  max-width: 60%;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.5);
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.7rem;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.destinazione-credito:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ---------- Home ---------- */
+.home-mappa {
+  background: linear-gradient(135deg, var(--bs-primary-bg-subtle, #fde8d7), var(--bs-bg-2, #f3efe9));
+}
+
 .offline-banner {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+/* ---------- Home: ricerca delle mete sotto il carosello ---------- */
+.ricerca-mete {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.ricerca-mete .form-control {
+  border-radius: 999px;
+  padding-inline: 1.5rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
 }
 
 /* ---------- Notizie ---------- */
@@ -81,6 +206,99 @@ body {
   text-decoration: underline;
 }
 
+/* Articoli in evidenza (es. Visit Sicily): bordo color mare e badge sopra l'immagine */
+.articolo-evidenza {
+  position: relative;
+  border: 2px solid var(--sicilia-mare);
+}
+.badge-evidenza {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 2; /* sopra l'immagine e sopra il link che copre tutta la card */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sicilia-mare);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  pointer-events: none; /* il clic passa alla card */
+}
+.badge-evidenza .icona svg {
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* ---------- Scheda di un articolo (pagina /articolo/:id) ---------- */
+.scheda-articolo {
+  max-width: 48rem;
+}
+.scheda-articolo-copertina {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--bs-border-radius-lg, 0.75rem);
+  overflow: hidden;
+  background: var(--bs-bg-2, #eee);
+}
+.scheda-articolo-copertina img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scheda-articolo-testo {
+  line-height: 1.6;
+}
+.info-evento .card-body {
+  display: grid;
+  gap: 1rem;
+}
+.info-riga {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+.info-riga > .icona svg {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.15rem;
+  color: var(--sicilia-arancio);
+}
+.info-riga p {
+  margin: 0;
+}
+.info-etichetta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bs-secondary-fg, #777);
+}
+.info-valore {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+/* Mappa piccola delle schede (articolo e destinazione) */
+.mappa-piccola {
+  height: 16rem;
+  border-radius: var(--bs-border-radius, 0.5rem);
+  overflow: hidden;
+  border: 1px solid var(--bs-border-color, #ddd);
+}
+/* "Oggi", "Domani", "In corso", "Concluso" */
+.badge.stato-evento {
+  background: var(--sicilia-mare);
+  color: #fff;
+}
+.badge.stato-evento.stato-concluso {
+  background: #6b7280;
+}
+
 /* ---------- Mappa ---------- */
 .mappa-contenitore {
   border-radius: var(--bs-border-radius-lg, 0.75rem);
@@ -90,6 +308,17 @@ body {
 .mappa {
   height: min(70vh, 640px);
   width: 100%;
+}
+
+/* Pannello "Eventi vicino a te" sopra la mappa */
+.cerca-vicino-form {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+.cerca-vicino .icona svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
 }
 
 /* Segnaposto rotondo con il numero di articoli */

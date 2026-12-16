@@ -1,14 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useArticoli } from '../hooks/useArticoli.js'
+import { useStatoSessione } from '../hooks/useStatoSessione.js'
+import { useRipristinaScroll } from '../hooks/useRipristinaScroll.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 
 const ARTICOLI_PER_PAGINA = 24
 
 export default function Eventi() {
   const { caricamento, errore, dati } = useArticoli()
-  const [tema, setTema] = useState('Tutti')
-  const [provincia, setProvincia] = useState('Tutte')
-  const [quanti, setQuanti] = useState(ARTICOLI_PER_PAGINA)
+  // Filtri e "mostra altri" restano uguali tornando indietro dalla scheda di un articolo
+  const [tema, setTema] = useStatoSessione('eventi-tema', 'Tutti')
+  const [provincia, setProvincia] = useStatoSessione('eventi-provincia', 'Tutte')
+  const [quanti, setQuanti] = useStatoSessione('eventi-quanti', ARTICOLI_PER_PAGINA)
+
+  // ...e anche il punto della pagina in cui si era
+  useRipristinaScroll('eventi-scroll', Boolean(dati))
 
   const articoli = dati?.articoli ?? []
 
@@ -19,11 +25,13 @@ export default function Eventi() {
     [articoli]
   )
 
+  // Gli articoli "in evidenza" (es. Visit Sicily) stanno in cima; per il resto l'ordine
+  // resta quello del file, dal più recente (sort di JavaScript non cambia l'ordine dei pari)
   const filtrati = useMemo(
     () =>
-      articoli.filter(
-        (a) => (tema === 'Tutti' || a.tema === tema) && (provincia === 'Tutte' || a.provincia === provincia)
-      ),
+      articoli
+        .filter((a) => (tema === 'Tutti' || a.tema === tema) && (provincia === 'Tutte' || a.provincia === provincia))
+        .sort((a, b) => Boolean(b.in_evidenza) - Boolean(a.in_evidenza)),
     [articoli, tema, provincia]
   )
 

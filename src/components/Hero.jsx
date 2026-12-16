@@ -71,7 +71,7 @@ const IMMAGINI = [
 
 const INTERVALLO_MS = 6000 // ogni quanto cambia immagine
 
-export default function Hero({ cerca, onCerca }) {
+export default function Hero() {
   const [attiva, setAttiva] = useState(0)
   const [inPausa, setInPausa] = useState(false)
   const carosello = IMMAGINI.length > 1
@@ -122,16 +122,6 @@ export default function Hero({ cerca, onCerca }) {
             </div>
           ))}
         </div>
-        <input
-          type="search"
-          className="form-control form-control-lg"
-          style={{ maxWidth: '32rem' }}
-          placeholder="Cerca una meta, es. Taormina…"
-          value={cerca}
-          onChange={(e) => onCerca(e.target.value)}
-          aria-label="Cerca una meta"
-        />
-
         {carosello && (
           <div className="hero-punti mt-6" role="group" aria-label="Scegli immagine">
             {IMMAGINI.map((img, i) => (
