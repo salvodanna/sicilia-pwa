@@ -16,6 +16,7 @@ Variabili d'ambiente facoltative:
   ARTICOLI_PRECEDENTI  URL o percorso del file già pubblicato: gli articoli dei giri
                        precedenti vengono conservati e uniti a quelli nuovi
   GIORNI               quanti giorni di articoli tenere (default 10)
+  AZZERA_ARCHIVIO=1    ignora gli articoli dei giri precedenti e riparte da zero
 """
 import argparse
 import hashlib
@@ -473,7 +474,26 @@ def og_image(url):
     return None
 
 
+def ancora_valido(a):
+    """Ripassa un articolo dei giri precedenti dai filtri ATTUALI (parole, categorie, fonti):
+    così una parola aggiunta oggi a ESCLUDI_SEMPRE toglie anche gli articoli già salvati.
+    Restituisce il motivo per cui va tolto, oppure None se resta."""
+    fonte = next((f for f in FONTI if f["nome"] == a.get("fonte")), None)
+    if fonte is None:
+        return "fonte non più in elenco"
+    categorie = a.get("categorie", [])     # presenti solo negli articoli salvati da ora in poi
+    copia = {"titolo": a["titolo"], "desc": a.get("desc", ""), "_categorie": " ".join(categorie),
+             "_cat": list(categorie), "_fonte": fonte}
+    if classifica(copia) is None:
+        return copia["_motivo"]
+    a["tema"] = copia["tema"]              # il tema segue le parole attuali
+    return None
+
+
 def articoli_precedenti():
+    if os.environ.get("AZZERA_ARCHIVIO") == "1":
+        print("precedenti: archivio azzerato, si riparte solo dagli articoli presenti nei feed")
+        return []
     sorgente = os.environ.get("ARTICOLI_PRECEDENTI") or USCITA
     try:
         dati = json.loads(scarica(sorgente, timeout=15))
@@ -505,7 +525,7 @@ def conta_categorie(esiti):
 # Riepilogo: per fonte e (con --dettagli) per articolo. Su GitHub Actions finisce anche
 # nella pagina dell'esecuzione (Actions -> esecuzione -> Summary).
 # ---------------------------------------------------------------------------
-def riepilogo(risultati, esiti, salvati, dettagli):
+def riepilogo(risultati, esiti, salvati, dettagli, tolti=None):
     righe = []
     for fonte, lista, errore in risultati:
         miei = [e for e in esiti if e["fonte"] == fonte["nome"]]
@@ -526,6 +546,8 @@ def riepilogo(risultati, esiti, salvati, dettagli):
     print("Temi degli articoli tenuti:", dict(Counter(e["tema"] for e in esiti if e["esito"] == "tenuto")))
     if salvati is not None:
         print(f"Nel file: {salvati} articoli (compresi quelli dei giri precedenti)")
+    if tolti:
+        print(f"Tolti dall'archivio con i filtri attuali: {sum(tolti.values())} {dict(tolti)}")
 
     # Categorie usate da ogni fonte, con quanti articoli e quanti tenuti
     per_categoria = conta_categorie(esiti)
@@ -557,6 +579,9 @@ def riepilogo(risultati, esiti, salvati, dettagli):
         md += ["", f"**Motivi di scarto:** {', '.join(f'{k}: {v}' for k, v in motivi.items()) or 'nessuno'}"]
         if salvati is not None:
             md += [f"**Nel file:** {salvati} articoli"]
+        if tolti:
+            md += [f"**Tolti dall'archivio con i filtri attuali:** {sum(tolti.values())} "
+                   f"({', '.join(f'{k}: {v}' for k, v in tolti.items())})"]
         md += ["", "<details><summary>Categorie per fonte</summary>", "",
                "| Fonte | Categoria (come nel feed) | Articoli | Tenuti |", "|---|---|---:|---:|"]
         for fonte, cat in per_categoria.items():
@@ -628,6 +653,7 @@ def main():
             elif c:
                 luogo = trova_luogo(c["titolo"], c["desc"])
                 esito.update(esito="tenuto", tema=c["tema"], luogo=luogo and luogo["luogo"], id=c["id"])
+                c["categorie"] = categorie
                 nuovi.append(c)
             esiti.append(esito)
 
@@ -642,6 +668,20 @@ def main():
         return
 
     vecchi = articoli_precedenti()
+    # Anche gli articoli dei giri precedenti ripassano dai filtri attuali
+    tolti = Counter()
+    rimasti = []
+    for a in vecchi:
+        motivo = ancora_valido(a)
+        if motivo:
+            tolti[motivo] += 1
+            if arg.dettagli:
+                print(f"[TOLTO]    {a.get('fonte')} | {motivo} | {a['titolo']}")
+        else:
+            rimasti.append(a)
+    if tolti:
+        print(f"tolti dai giri precedenti con i filtri attuali: {sum(tolti.values())} {dict(tolti)}")
+    vecchi = rimasti
     print(f"nuovi a tema turismo: {len(nuovi)}")
 
     # Gli articoli già noti conservano i dati (es. l'immagine trovata in un giro precedente)
@@ -674,7 +714,7 @@ def main():
         json.dump(uscita, f, ensure_ascii=False, separators=(",", ":"))
     print(f"salvati {len(tutti)} articoli in {os.path.normpath(USCITA)}")
 
-    riepilogo(risultati, esiti, len(tutti), arg.dettagli)
+    riepilogo(risultati, esiti, len(tutti), arg.dettagli, tolti)
 
     if not any(l for _, l, _ in risultati):
         print("ATTENZIONE: nessun feed raggiungibile")

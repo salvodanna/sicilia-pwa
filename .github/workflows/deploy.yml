@@ -12,6 +12,11 @@ on:
     # e le esecuzioni programmate possono slittare di qualche minuto.
     - cron: "23 */3 * * *"
   workflow_dispatch:
+    inputs:
+      azzera_archivio:
+        description: "Riparti da zero: ignora gli articoli raccolti nei giri precedenti"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,6 +41,9 @@ jobs:
       - name: Raccogli articoli
         # se la raccolta fallisce il sito viene pubblicato lo stesso
         continue-on-error: true
+        env:
+          # vale solo se lanciato a mano con la casella spuntata (negli altri casi è vuoto)
+          AZZERA_ARCHIVIO: ${{ inputs.azzera_archivio && '1' || '' }}
         run: |
           # Indirizzo del file già online: gli articoli dei giri precedenti vengono conservati
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
