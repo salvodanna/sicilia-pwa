@@ -40,6 +40,7 @@ USCITA = os.path.join(CARTELLA, "..", "public", "data", "articoli.json")
 
 GIORNI = int(os.environ.get("GIORNI", 10))
 MASSIMO_ARTICOLI = 300
+GIORNI_SENZA_FILTRO = 90     # per le fonti con "nessun_filtro" (vedi FONTI)
 MAX_PAGINE_PER_GIRO = 80     # pagine di articoli da aprire a ogni giro (data dell'evento, immagine)
 USER_AGENT = "Mozilla/5.0 (compatible; SiciliaPWA/1.0)"
 
@@ -47,6 +48,10 @@ USER_AGENT = "Mozilla/5.0 (compatible; SiciliaPWA/1.0)"
 # FONTI
 # "filtra": True  -> testata generalista: si tengono solo gli articoli a tema turismo
 #           False -> sito già turistico/culturale: si scarta solo la cronaca nera e la politica
+# "ignora_categorie_escluse": True -> per siti che mettono "Cronaca" su tutto: decidono le parole
+# "nessun_filtro": True -> fonte ufficiale (Visit Sicily): si tiene TUTTO, senza filtri di
+#           parole o categorie e senza il limite dei GIORNI. Gli articoli restano finché
+#           sono nel feed, finché l'evento non è finito, o per GIORNI_SENZA_FILTRO giorni.
 # Per aggiungere una fonte basta una riga in più. Gli indirizzi dei feed di solito
 # sono /feed, /rss o /feed/rss: si trovano anche cercando "nome sito feed rss".
 # ---------------------------------------------------------------------------
@@ -61,7 +66,13 @@ FONTI = [
     {"nome": "AgrigentoNotizie", "url": "https://www.agrigentonotizie.it/rss",               "filtra": True},
     {"nome": "BlogSicilia",      "url": "https://www.blogsicilia.it/feed/",                  "filtra": True},
     {"nome": "LiveSicilia",      "url": "https://livesicilia.it/feed/",                      "filtra": True},
-    {"nome": "ilSicilia",        "url": "https://www.ilsicilia.it/feed/",                    "filtra": True},
+    # ilSicilia: il feed generale è quasi solo cronaca e politica, e il sito mette "Cronaca"
+    # su tutti gli articoli (anche sui concerti): si leggono le sezioni Cultura e Turismo
+    # e si decide solo con le parole, ignorando CATEGORIE_ESCLUSE
+    {"nome": "ilSicilia",        "url": "https://ilsicilia.it/cultura/feed/",                "filtra": True,
+     "ignora_categorie_escluse": True},
+    {"nome": "ilSicilia Turismo", "url": "https://ilsicilia.it/turismo/feed/",               "filtra": True,
+     "ignora_categorie_escluse": True},
     {"nome": "ANSA Sicilia",     "url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "filtra": True},
     {"nome": "MessinaToday",     "url": "https://www.messinatoday.it/rss",                   "filtra": True},
     {"nome": "SiracusaNews",     "url": "https://www.siracusanews.it/feed/",                 "filtra": True},
@@ -72,8 +83,10 @@ FONTI = [
     # Siti turistici e locali (Madonie, Cefalù)
     # "in_evidenza": testo del badge; nella pagina Eventi questi articoli stanno in cima
     {"nome": "Visit Sicily",     "url": "https://www.visitsicily.info/feed/",                "filtra": False,
+     "nessun_filtro": True,
      "in_evidenza": "Visit Sicily"},
     {"nome": "Visit Sicily Eventi", "url": "https://www.visitsicily.info/evento-new/feed/",   "filtra": False,
+     "nessun_filtro": True,
      "in_evidenza": "Visit Sicily"},
     {"nome": "SiciliaFan",       "url": "https://www.siciliafan.it/feed/",                   "filtra": False},
     {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                 "filtra": True,
@@ -81,6 +94,7 @@ FONTI = [
     {"nome": "Madonie Live",     "url": "https://www.madonielive.com/feed/",                 "filtra": True},
     {"nome": "CefalùNews",       "url": "https://www.cefalunews.org/feed/",                  "filtra": True},
 ]
+FONTI_SENZA_FILTRO = {f["nome"] for f in FONTI if f.get("nessun_filtro")}
 
 # ---------------------------------------------------------------------------
 # CATEGORIE DEI FEED
@@ -337,16 +351,19 @@ def classifica(a):
     categorie = a.pop("_cat")
     filtra = fonte.get("filtra", True)
     a["_parole"] = (sorted({w for v in trovate.values() for w in v}), sorted(set(sempre + escluse)))
-    if sempre:
+    # Fonte ufficiale (es. Visit Sicily): si tiene tutto, nessun filtro qui sotto vale
+    ammessa = bool(fonte.get("nessun_filtro"))
+
+    if not ammessa and sempre:
         a["_motivo"] = "parola sempre esclusa"
         return None
 
     # Filtro per categoria del feed
-    if categoria_in(categorie, CATEGORIE_ESCLUSE + fonte.get("escludi_categorie", [])):
+    escluse_qui = ([] if fonte.get("ignora_categorie_escluse") else CATEGORIE_ESCLUSE) + fonte.get("escludi_categorie", [])
+    if not ammessa and categoria_in(categorie, escluse_qui):
         a["_motivo"] = "categoria esclusa"
         return None
-    ammessa = False
-    if fonte.get("solo_categorie") and categorie:
+    if not ammessa and fonte.get("solo_categorie") and categorie:
         if not categoria_in(categorie, fonte["solo_categorie"]):
             a["_motivo"] = "categoria non tra quelle ammesse"
             return None
@@ -470,6 +487,18 @@ def parole(t):
     return {w for w in re.findall(r"\w+", t.lower()) if len(w) > 3}
 
 
+def senza_filtro(a):
+    """L'articolo viene da una fonte con "nessun_filtro" (es. Visit Sicily)?"""
+    return a.get("fonte") in FONTI_SENZA_FILTRO
+
+
+def evento_non_finito(a, oggi):
+    """L'evento descritto dall'articolo è ancora da venire o in corso?"""
+    q = a.get("quando") or {}
+    giorno = (q.get("fine") or q.get("inizio") or "")[:10]
+    return bool(giorno) and giorno >= oggi
+
+
 def togli_doppioni(articoli):
     """Titoli con metà delle parole in comune = stessa notizia: resta la prima (la più recente),
     a meno che l'altra venga da una fonte in evidenza (es. Visit Sicily)."""
@@ -478,6 +507,8 @@ def togli_doppioni(articoli):
         p = parole(a["titolo"])
         doppio = next((t for t in tenuti
                        if p and len(p & t["_p"]) / len(p | t["_p"]) >= 0.5), None)
+        if doppio and senza_filtro(a) and senza_filtro(doppio) and a["id"] != doppio["id"]:
+            doppio = None             # due articoli diversi della fonte ufficiale: restano entrambi
         if doppio:
             if a.get("in_evidenza") and not doppio.get("in_evidenza"):
                 a["_p"] = doppio["_p"]
@@ -714,7 +745,7 @@ def main():
             esito = {"fonte": fonte, "titolo": titolo, "link": link, "turismo": turismo, "escluse": escluse,
                      "categorie": categorie,
                      "esito": "scartato", "motivo": a.pop("_motivo", None), "tema": None, "luogo": None}
-            if c and c["data"] < limite:
+            if c and c["data"] < limite and not senza_filtro(c):
                 esito["motivo"] = f"più vecchio di {GIORNI} giorni"
             elif c:
                 luogo = trova_luogo(c["titolo"], c["desc"])
@@ -754,9 +785,19 @@ def main():
     noti = {a["id"] for a in vecchi}
     tutti = vecchi + [a for a in nuovi if a["id"] not in noti]
 
-    tutti = [a for a in tutti if a["data"] >= limite]
+    # Le fonti senza filtro non scadono dopo GIORNI: restano finché sono nel feed, finché
+    # l'evento non è finito, o comunque per GIORNI_SENZA_FILTRO giorni
+    oggi = datetime.now(timezone.utc).date().isoformat()
+    limite_lungo = (datetime.now(timezone.utc) - timedelta(days=GIORNI_SENZA_FILTRO)).isoformat(timespec="minutes")
+    nel_feed = {a["id"] for a in nuovi}
+    tutti = [a for a in tutti if a["data"] >= limite
+             or (senza_filtro(a) and (a["id"] in nel_feed or evento_non_finito(a, oggi) or a["data"] >= limite_lungo))]
     tutti.sort(key=lambda a: a["data"], reverse=True)
-    tutti = togli_doppioni(tutti)[:MASSIMO_ARTICOLI]
+    tutti = togli_doppioni(tutti)
+    # il tetto MASSIMO_ARTICOLI vale solo per le altre fonti
+    ufficiali = [a for a in tutti if senza_filtro(a)]
+    altri = [a for a in tutti if not senza_filtro(a)][:max(0, MASSIMO_ARTICOLI - len(ufficiali))]
+    tutti = sorted(ufficiali + altri, key=lambda a: a["data"], reverse=True)
     # Il luogo si ricalcola per tutti, così le correzioni all'elenco valgono anche per i vecchi articoli
     for a in tutti:
         geolocalizza(a)
