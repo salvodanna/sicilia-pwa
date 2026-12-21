@@ -5,6 +5,8 @@ import { trovaMeta, fotoMeta, puntiMeta, articoliDellaMeta } from '../data/desti
 import { useArticoli } from '../hooks/useArticoli.js'
 import { usePreferiti } from '../hooks/usePreferiti.js'
 import { useIndietro } from '../hooks/useIndietro.js'
+import Icona from '../components/Icona.jsx'
+import { ICONE, iconaCategoria } from '../data/icone.js'
 import { useRipristinaScroll } from '../hooks/useRipristinaScroll.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 import MappaPiccola from '../components/MappaPiccola.jsx'
@@ -47,14 +49,14 @@ export default function Destinazione() {
   return (
     <main className="container py-6 scheda-destinazione">
       <button type="button" className="btn-text theme-primary mb-4 px-0" onClick={indietro}>
-        ← Indietro
+        <Icona svg={ICONE.indietro} className="me-1" />Indietro
       </button>
 
       <div className="destinazione-copertina mb-5">
         {foto ? (
           <img src={foto.grande} alt={`${meta.nome}`} />
         ) : (
-          <div className="meta-cover-emoji h-100" style={{ background: meta.colore }} aria-hidden="true">{meta.emoji}</div>
+          <div className="meta-cover-emoji h-100" style={{ background: meta.colore }} aria-hidden="true"><Icona svg={iconaCategoria(meta.categoria)} /></div>
         )}
         <div className="destinazione-titolo">
           <p className="mb-1">

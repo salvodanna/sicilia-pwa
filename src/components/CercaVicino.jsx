@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import iconaPosizione from 'bootstrap-icons/icons/crosshair.svg?raw'
+import Icona from './Icona.jsx'
+import { ICONE } from '../data/icone.js'
 import { LUOGHI, trovaLuogo, comunePiuVicino } from '../data/luoghi.js'
 
 export const RAGGI = [5, 10, 15, 20, 25, 30]
@@ -124,7 +126,7 @@ export default function CercaVicino({ centro, raggio, onCentro, onRaggio }) {
           ))}
           {centro && (
             <button type="button" className="btn-text theme-primary ms-auto" onClick={rimuovi}>
-              ✕ Rimuovi
+              <Icona svg={ICONE.chiudi} className="me-1" />Rimuovi
             </button>
           )}
         </div>

@@ -26,5 +26,5 @@ export function useTema() {
 
   const toggle = () => setTema((t) => (t === 'dark' ? 'light' : 'dark'))
 
-  return { tema, toggle }
+  return { tema, setTema, toggle }
 }

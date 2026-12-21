@@ -38,9 +38,9 @@ export default function App() {
       </Routes>
       </Suspense>
 
-      <footer className="border-top py-6 text-center text-sm">
+      <footer className="footer-sito py-6 text-center text-sm">
         Sicily Compass · PWA
-        <p className="text-xs fg-secondary mt-2 mb-0">{t('footer.mappa')}</p>
+        <p className="text-xs mt-2 mb-0">{t('footer.mappa')}</p>
       </footer>
     </HashRouter>
   )

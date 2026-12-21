@@ -18,9 +18,9 @@ export const TESTI = {
     'nav.mappa': 'Mappa',
     'nav.marchio': 'Sicily Compass, pagina iniziale',
     'lingua.scegli': 'Lingua',
-    'tema.scuro': 'Tema scuro',
-    'tema.passaChiaro': 'Passa al tema chiaro',
-    'tema.passaScuro': 'Passa al tema scuro',
+    'tema.scegli': 'Tema',
+    'tema.chiaro': 'Chiaro',
+    'tema.scuro': 'Scuro',
     'footer.mappa': 'Mappa sullo sfondo: Abraham Ortelius, Siciliae Veteris Typus (XVI secolo), Bibliothèque nationale de France, pubblico dominio.'
   },
   en: {
@@ -30,9 +30,9 @@ export const TESTI = {
     'nav.mappa': 'Map',
     'nav.marchio': 'Sicily Compass, home page',
     'lingua.scegli': 'Language',
-    'tema.scuro': 'Dark theme',
-    'tema.passaChiaro': 'Switch to light theme',
-    'tema.passaScuro': 'Switch to dark theme',
+    'tema.scegli': 'Theme',
+    'tema.chiaro': 'Light',
+    'tema.scuro': 'Dark',
     'footer.mappa': 'Background map: Abraham Ortelius, Siciliae Veteris Typus (16th century), Bibliothèque nationale de France, public domain.'
   },
   fr: {
@@ -42,9 +42,9 @@ export const TESTI = {
     'nav.mappa': 'Carte',
     'nav.marchio': "Sicily Compass, page d'accueil",
     'lingua.scegli': 'Langue',
-    'tema.scuro': 'Thème sombre',
-    'tema.passaChiaro': 'Passer au thème clair',
-    'tema.passaScuro': 'Passer au thème sombre',
+    'tema.scegli': 'Thème',
+    'tema.chiaro': 'Clair',
+    'tema.scuro': 'Sombre',
     'footer.mappa': "Carte en arrière-plan : Abraham Ortelius, Siciliae Veteris Typus (XVIe siècle), Bibliothèque nationale de France, domaine public."
   },
   de: {
@@ -54,9 +54,9 @@ export const TESTI = {
     'nav.mappa': 'Karte',
     'nav.marchio': 'Sicily Compass, Startseite',
     'lingua.scegli': 'Sprache',
-    'tema.scuro': 'Dunkles Design',
-    'tema.passaChiaro': 'Zum hellen Design wechseln',
-    'tema.passaScuro': 'Zum dunklen Design wechseln',
+    'tema.scegli': 'Design',
+    'tema.chiaro': 'Hell',
+    'tema.scuro': 'Dunkel',
     'footer.mappa': 'Hintergrundkarte: Abraham Ortelius, Siciliae Veteris Typus (16. Jahrhundert), Bibliothèque nationale de France, gemeinfrei.'
   }
 }

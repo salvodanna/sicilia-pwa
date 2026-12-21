@@ -9,6 +9,9 @@ import ZoomConCtrl from '../components/ZoomConCtrl.jsx'
 import SchedaEvento from '../components/SchedaEvento.jsx'
 import CercaVicino from '../components/CercaVicino.jsx'
 import GruppiMappa from '../components/GruppiMappa.jsx'
+import FiltroPeriodo, { NotaPeriodo } from '../components/FiltroPeriodo.jsx'
+import FiltroTema from '../components/FiltroTema.jsx'
+import { PERIODO_INIZIALE, intervalloPeriodo, nelPeriodo } from '../data/quando.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 import { distanzaKm, testoDistanza } from '../data/luoghi.js'
 
@@ -88,6 +91,7 @@ export default function Mappa() {
   const [tema, setTema] = useStatoSessione('mappa-tema', 'Tutti')
   const [centro, setCentro] = useStatoSessione('mappa-centro', null) // { lat, lon, nome, gps }
   const [raggio, setRaggio] = useStatoSessione('mappa-raggio', 15)
+  const [periodo, setPeriodo] = useStatoSessione('mappa-periodo', PERIODO_INIZIALE)
 
   const articoli = dati?.articoli ?? []
   const temi = ['Tutti', ...(dati?.temi ?? [])]
@@ -95,8 +99,9 @@ export default function Mappa() {
   // Un segnaposto per luogo, con tutti gli articoli che ne parlano
   const luoghi = useMemo(() => {
     const perLuogo = new Map()
+    const intervallo = intervalloPeriodo(periodo) // gli articoli senza data restano sempre
     for (const a of articoli) {
-      if (a.lat == null || (tema !== 'Tutti' && a.tema !== tema)) continue
+      if (a.lat == null || (tema !== 'Tutti' && a.tema !== tema) || !nelPeriodo(a, intervallo)) continue
       const chiave = `${a.lat},${a.lon}`
       if (!perLuogo.has(chiave)) {
         perLuogo.set(chiave, { nome: a.luogo, comune: a.comune, lat: a.lat, lon: a.lon, articoli: [] })
@@ -108,7 +113,7 @@ export default function Mappa() {
       l.articoli.sort((a, b) => Boolean(b.in_evidenza) - Boolean(a.in_evidenza))
     }
     return [...perLuogo.values()]
-  }, [articoli, tema])
+  }, [articoli, tema, periodo])
 
   const sullaMappa = luoghi.reduce((tot, l) => tot + l.articoli.length, 0)
 
@@ -131,18 +136,12 @@ export default function Mappa() {
         Gli eventi collocati nel comune o nella località di cui parlano.
       </p>
 
-      <div className="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtra per tema">
-        {temi.map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={`chip ${tema === t ? 'active' : ''}`}
-            aria-pressed={tema === t}
-            onClick={() => setTema(t)}
-          >
-            {t}
-          </button>
-        ))}
+      <div className="mb-4">
+        <div className="filtri">
+          <FiltroTema temi={temi} valore={tema} onCambia={setTema} />
+          <FiltroPeriodo valore={periodo} onCambia={setPeriodo} />
+        </div>
+        <NotaPeriodo valore={periodo} />
       </div>
 
       <CercaVicino centro={centro} raggio={raggio} onCentro={setCentro} onRaggio={setRaggio} />

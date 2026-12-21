@@ -1,9 +1,9 @@
-/* Pulsante della lingua: stessa altezza e forma a pillola dell'interruttore del tema */
-.switch-lingua {
+/* Pulsante a pillola della navbar con menu a tendina (lingua, tema): MenuPulsante.jsx */
+.menu-pulsante {
   position: relative;
   flex-shrink: 0;
 }
-.switch-lingua-pulsante {
+.menu-pulsante-bottone {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -18,27 +18,31 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
-.switch-lingua-pulsante:hover {
+.menu-pulsante-bottone:hover {
   background: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.16));
 }
-.switch-lingua-pulsante:focus-visible {
+.menu-pulsante-bottone:focus-visible {
   outline: 2px solid var(--sicilia-arancio);
   outline-offset: 2px;
 }
-.switch-lingua .icona svg {
-  display: block;
-  width: 1rem;
-  height: 1rem;
+.menu-pulsante-bottone .bi-icona {
+  font-size: 1rem;
+}
+/* senza sigla: pulsante tondo con la sola icona */
+.menu-pulsante-bottone.solo-icona {
+  justify-content: center;
+  width: 1.9rem;
+  padding: 0;
 }
 
 /* Sopra la foto della Home i controlli diventano chiari, come i link */
-.sopra-hero .switch-lingua-pulsante {
+.sopra-hero .menu-pulsante-bottone {
   border-color: rgb(255 255 255 / 0.35);
   background: rgb(255 255 255 / 0.12);
   color: #fff;
 }
 
-.switch-lingua-menu {
+.menu-pulsante-elenco {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
@@ -52,7 +56,7 @@
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
   border: 1px solid light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
 }
-.switch-lingua-menu button {
+.menu-pulsante-elenco button {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -66,16 +70,26 @@
   text-align: left;
   cursor: pointer;
 }
-.switch-lingua-menu button:hover,
-.switch-lingua-menu button:focus-visible {
+.menu-pulsante-elenco button:hover,
+.menu-pulsante-elenco button:focus-visible {
   background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
   outline: none;
 }
-.switch-lingua-menu button.attiva {
+.menu-pulsante-elenco button.attiva {
   color: var(--sicilia-arancio);
   font-weight: 700;
 }
-.switch-lingua-menu .sigla {
+.menu-pulsante-elenco .voce-icona {
+  font-size: 1rem;
+}
+.menu-pulsante-elenco .voce-testo {
+  flex: 1;
+}
+.menu-pulsante-elenco .spunta {
+  font-size: 1.05rem;
+  color: var(--sicilia-arancio);
+}
+.menu-pulsante-elenco .sigla {
   width: 1.6rem;
   font-size: 0.75rem;
   font-weight: 700;

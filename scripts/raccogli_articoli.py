@@ -48,6 +48,7 @@ USER_AGENT = "Mozilla/5.0 (compatible; SiciliaPWA/1.0)"
 # FONTI
 # "filtra": True  -> testata generalista: si tengono solo gli articoli a tema turismo
 #           False -> sito già turistico/culturale: si scarta solo la cronaca nera e la politica
+# "pagine": N -> legge anche le pagine successive del feed (WordPress ne mostra 10 per pagina)
 # "ignora_categorie_escluse": True -> per siti che mettono "Cronaca" su tutto: decidono le parole
 # "nessun_filtro": True -> fonte ufficiale (Visit Sicily): si tiene TUTTO, senza filtri di
 #           parole o categorie e senza il limite dei GIORNI. Gli articoli restano finché
@@ -87,6 +88,7 @@ FONTI = [
      "in_evidenza": "Visit Sicily"},
     {"nome": "Visit Sicily Eventi", "url": "https://www.visitsicily.info/evento-new/feed/",   "filtra": False,
      "nessun_filtro": True,
+     "pagine": 4,                # il feed mostra 10 eventi per pagina: si leggono i 40 più recenti
      "in_evidenza": "Visit Sicily"},
     {"nome": "SiciliaFan",       "url": "https://www.siciliafan.it/feed/",                   "filtra": False},
     {"nome": "Madonie Press",    "url": "https://www.madoniepress.it/feed/",                 "filtra": True,
@@ -276,15 +278,33 @@ def data_iso(testo):
 R_WORDPRESS = re.compile(r"(?is)\s*(?:<p>\s*)?The post \S.*$")
 
 
+def pagine_feed(fonte):
+    """Le voci del feed. Con "pagine": N si leggono anche le pagine successive
+    (WordPress: ?paged=2, ?paged=3...), perché il feed mostra solo gli ultimi 10 articoli."""
+    voci = []
+    for n in range(1, fonte.get("pagine", 1) + 1):
+        url = fonte["url"] if n == 1 else fonte["url"] + ("&" if "?" in fonte["url"] else "?") + f"paged={n}"
+        try:
+            root = ET.fromstring(scarica(url).strip())
+        except Exception:
+            if n == 1:
+                raise                     # la prima pagina deve esserci
+            break                         # pagine finite (di solito un 404)
+        nuove = list(root.iter("item")) or list(root.iter("{%s}entry" % NS["atom"]))
+        if not nuove:
+            break
+        voci += nuove
+    return voci
+
+
 def leggi_feed(fonte):
     try:
-        root = ET.fromstring(scarica(fonte["url"]).strip())
+        voci = pagine_feed(fonte)
     except Exception as e:
         errore = str(e)[:100]
         print(f"ERRORE {fonte['nome']}: {errore}")
         return fonte, [], errore
     articoli = []
-    voci = list(root.iter("item")) or list(root.iter("{%s}entry" % NS["atom"]))
     for it in voci:
         atom = it.tag.startswith("{")
         titolo = testo_pulito(it.findtext("atom:title" if atom else "title", "", NS))
@@ -473,10 +493,29 @@ def trova_luogo(titolo, desc):
     return next(v for v in LUOGHI.values() if v["luogo"] == migliore)
 
 
+CAPOLUOGHI = {"Agrigento", "Caltanissetta", "Catania", "Enna", "Messina", "Palermo", "Ragusa",
+              "Siracusa", "Trapani"}
+
+
+def luogo_da_dove(dove):
+    """Il luogo dal campo "dove" letto nella pagina (es. "Erice, Trapani" o l'elenco dei
+    comuni di un festival). Il capoluogo spesso è solo la provincia: se c'è un solo altro
+    comune vince quello; con più comuni vince il capoluogo, se c'è, se no il primo."""
+    voci = [LUOGHI[v] for v in re.split(r"\s*[,;]\s*", dove or "") if v in LUOGHI]
+    if not voci:
+        return None
+    altri = [v for v in voci if v["comune"] not in CAPOLUOGHI]
+    capoluoghi = [v for v in voci if v["comune"] in CAPOLUOGHI]
+    if len(altri) == 1 or (altri and not capoluoghi):
+        return altri[0]
+    return capoluoghi[0]
+
+
 def geolocalizza(a):
     for k in ("luogo", "comune", "lat", "lon"):
         a.pop(k, None)
-    luogo = trova_luogo(a["titolo"], a.get("desc", ""))
+    # prima il titolo e l'anteprima; se non bastano, il luogo dell'evento letto nella pagina
+    luogo = trova_luogo(a["titolo"], a.get("desc", "")) or luogo_da_dove(a.get("dove"))
     if luogo:
         a.update({k: luogo[k] for k in ("luogo", "comune", "lat", "lon")})
         a["provincia"] = luogo["provincia"]
@@ -811,6 +850,15 @@ def main():
         lette = sum(ex.map(leggi_pagina, da_leggere))
     for a in tutti:
         a.pop("img_cercata", None)        # vecchio segno, sostituito da dettagli_cercati
+    # il "dove" appena letto nelle pagine può dare il luogo a chi non l'aveva
+    for a in da_leggere:
+        geolocalizza(a)
+    # fonti senza filtro: via gli eventi già conclusi (le pagine successive del feed ne contengono)
+    conclusi = [a for a in tutti if senza_filtro(a) and a.get("quando") and not evento_non_finito(a, oggi)]
+    if conclusi:
+        print(f"eventi conclusi tolti (fonti senza filtro): {len(conclusi)}")
+        tutti = [a for a in tutti if a not in conclusi]
+    print(f"con un luogo sulla mappa (dopo le pagine): {sum(1 for a in tutti if 'lat' in a)} su {len(tutti)}")
     con_data = sum(1 for a in tutti if a.get("quando"))
     print(f"pagine lette: {lette} su {len(da_leggere)}; con la data dell'evento: {con_data} su {len(tutti)}")
 

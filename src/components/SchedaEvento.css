@@ -46,6 +46,12 @@
 }
 .scheda-segnaposto {
   font-size: 2.75rem;
+  color: var(--sicilia-arancio);
+}
+/* icone del luogo e della data nella scheda */
+.scheda-luogo .bi-icona,
+.scheda-quando .bi-icona {
+  color: var(--sicilia-arancio);
 }
 .scheda-tema {
   position: absolute;

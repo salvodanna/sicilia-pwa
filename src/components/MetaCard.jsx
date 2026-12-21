@@ -2,6 +2,8 @@ import { Link } from 'react-router'
 import { categorie } from '../data/mete.js'
 import { fotoMeta } from '../data/destinazioni.js'
 import PulsantePreferito from './PulsantePreferito.jsx'
+import Icona from './Icona.jsx'
+import { ICONE, iconaCategoria } from '../data/icone.js'
 
 const nomeCategoria = (id) => categorie.find((c) => c.id === id)?.nome ?? id
 
@@ -16,12 +18,12 @@ export default function MetaCard({ meta, preferito, onTogglePreferito, numeroEve
         <img src={foto.card} alt="" className="meta-cover" loading="lazy" />
       ) : (
         <div className="meta-cover meta-cover-emoji" style={{ background: meta.colore }} aria-hidden="true">
-          {meta.emoji}
+          <Icona svg={iconaCategoria(meta.categoria)} />
         </div>
       )}
       {numeroEventi > 0 && (
         <span className="meta-eventi">
-          📅 {numeroEventi} {numeroEventi === 1 ? 'evento' : 'eventi'}
+          <Icona svg={ICONE.calendario} /> {numeroEventi} {numeroEventi === 1 ? 'evento' : 'eventi'}
         </span>
       )}
       <div className="card-body d-flex flex-column">

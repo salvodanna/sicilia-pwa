@@ -56,6 +56,9 @@ export function quandoBreve(q) {
   return breve.format(i.data) + (i.ora ? `, ${i.ora}` : '')
 }
 
+// Classe CSS del badge di stato: "In corso" -> "stato-in-corso" (colori in index.css)
+export const classeStato = (stato) => `stato-${stato.replace(' ', '-').toLowerCase()}`
+
 // "Oggi", "Domani", "In corso", "Concluso" oppure null (evento più avanti)
 export function statoEvento(q) {
   const i = leggi(q.inizio).data
@@ -68,4 +71,64 @@ export function statoEvento(q) {
   domani.setDate(g.getDate() + 1)
   if (stessoGiorno(i, domani)) return 'Domani'
   return null
+}
+
+// ---------------------------------------------------------------------------
+// Filtro per periodo (pagine Eventi e Mappa). Il filtro è un oggetto
+//   { tipo: 'tutte' | 'oggi' | 'domani' | 'weekend' | 'settimana' | 'date', dal?, al? }
+// con dal/al nel formato delle caselle data del browser ("2026-12-24").
+// ---------------------------------------------------------------------------
+export const PERIODI = [
+  { tipo: 'tutte', nome: 'Tutte le date' },
+  { tipo: 'oggi', nome: 'Oggi' },
+  { tipo: 'domani', nome: 'Domani' },
+  { tipo: 'weekend', nome: 'Questo weekend' },
+  { tipo: 'settimana', nome: 'Prossimi 7 giorni' },
+  { tipo: 'date', nome: 'Scegli le date' }
+]
+export const PERIODO_INIZIALE = { tipo: 'tutte' }
+
+const piuGiorni = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+
+// Data -> "2026-12-24" (per le caselle <input type="date">)
+export const isoGiorno = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+// Il periodo del filtro come { dal, al } (giorni interi, estremi compresi), o null = nessun limite
+export function intervalloPeriodo(filtro) {
+  const g = oggi()
+  switch (filtro?.tipo) {
+    case 'oggi':
+      return { dal: g, al: g }
+    case 'domani':
+      return { dal: piuGiorni(g, 1), al: piuGiorni(g, 1) }
+    case 'weekend': {
+      // sabato e domenica: se è già weekend, da oggi a domenica
+      const giorno = g.getDay() // 0 = domenica, 6 = sabato
+      if (giorno === 0) return { dal: g, al: g }
+      const sabato = piuGiorni(g, 6 - giorno)
+      return { dal: sabato, al: piuGiorni(sabato, 1) }
+    }
+    case 'settimana':
+      return { dal: g, al: piuGiorni(g, 6) }
+    case 'date': {
+      let dal = filtro.dal ? leggi(filtro.dal).data : null
+      let al = filtro.al ? leggi(filtro.al).data : null
+      if (!dal && !al) return null
+      if (dal && al && dal > al) [dal, al] = [al, dal] // date scritte al contrario
+      return { dal: dal ?? new Date(0), al: al ?? new Date(9999, 0, 1) }
+    }
+    default:
+      return null
+  }
+}
+
+// L'articolo va mostrato in questo periodo? Gli articoli senza data restano sempre;
+// un evento di più giorni basta che abbia almeno un giorno dentro il periodo.
+export function nelPeriodo(articolo, intervallo) {
+  const q = articolo.quando
+  if (!intervallo || !q?.inizio) return true
+  const i = leggi(q.inizio).data
+  const f = q.fine ? leggi(q.fine).data : i
+  return i <= intervallo.al && f >= intervallo.dal
 }

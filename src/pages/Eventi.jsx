@@ -3,6 +3,9 @@ import { useArticoli } from '../hooks/useArticoli.js'
 import { useStatoSessione } from '../hooks/useStatoSessione.js'
 import { useRipristinaScroll } from '../hooks/useRipristinaScroll.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
+import FiltroPeriodo, { NotaPeriodo } from '../components/FiltroPeriodo.jsx'
+import FiltroTema from '../components/FiltroTema.jsx'
+import { PERIODO_INIZIALE, intervalloPeriodo, nelPeriodo } from '../data/quando.js'
 
 const ARTICOLI_PER_PAGINA = 24
 
@@ -11,6 +14,7 @@ export default function Eventi() {
   // Filtri e "mostra altri" restano uguali tornando indietro dalla scheda di un articolo
   const [tema, setTema] = useStatoSessione('eventi-tema', 'Tutti')
   const [provincia, setProvincia] = useStatoSessione('eventi-provincia', 'Tutte')
+  const [periodo, setPeriodo] = useStatoSessione('eventi-periodo', PERIODO_INIZIALE)
   const [quanti, setQuanti] = useStatoSessione('eventi-quanti', ARTICOLI_PER_PAGINA)
 
   // ...e anche il punto della pagina in cui si era
@@ -27,13 +31,18 @@ export default function Eventi() {
 
   // Gli articoli "in evidenza" (es. Visit Sicily) stanno in cima; per il resto l'ordine
   // resta quello del file, dal più recente (sort di JavaScript non cambia l'ordine dei pari)
-  const filtrati = useMemo(
-    () =>
-      articoli
-        .filter((a) => (tema === 'Tutti' || a.tema === tema) && (provincia === 'Tutte' || a.provincia === provincia))
-        .sort((a, b) => Boolean(b.in_evidenza) - Boolean(a.in_evidenza)),
-    [articoli, tema, provincia]
-  )
+  // Filtro per data: gli articoli senza data restano sempre (vedi nelPeriodo in quando.js)
+  const filtrati = useMemo(() => {
+    const intervallo = intervalloPeriodo(periodo)
+    return articoli
+      .filter(
+        (a) =>
+          (tema === 'Tutti' || a.tema === tema) &&
+          (provincia === 'Tutte' || a.provincia === provincia) &&
+          nelPeriodo(a, intervallo)
+      )
+      .sort((a, b) => Boolean(b.in_evidenza) - Boolean(a.in_evidenza))
+  }, [articoli, tema, provincia, periodo])
 
   const cambiaFiltro = (fn) => (valore) => {
     fn(valore)
@@ -42,7 +51,7 @@ export default function Eventi() {
 
   return (
     <main className="container py-8">
-      <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-6">
+      <div className="mb-5">
         <div>
           <h1 className="text-3xl fw-bold mb-1">Eventi in Sicilia</h1>
           <p className="mb-0 fg-secondary">
@@ -52,19 +61,6 @@ export default function Eventi() {
             )}
           </p>
         </div>
-        {province.length > 1 && (
-          <select
-            className="form-control"
-            style={{ maxWidth: '14rem' }}
-            value={provincia}
-            onChange={(e) => cambiaFiltro(setProvincia)(e.target.value)}
-            aria-label="Filtra per provincia"
-          >
-            {province.map((p) => (
-              <option key={p} value={p}>{p === 'Tutte' ? 'Tutte le province' : p}</option>
-            ))}
-          </select>
-        )}
       </div>
 
       {caricamento && <p>Caricamento degli eventi…</p>}
@@ -77,18 +73,26 @@ export default function Eventi() {
 
       {dati && (
         <>
-          <div className="d-flex flex-wrap gap-2 mb-6" role="group" aria-label="Filtra per tema">
-            {temi.map((t) => (
-              <button
-                key={t}
-                type="button"
-                className={`chip ${tema === t ? 'active' : ''}`}
-                aria-pressed={tema === t}
-                onClick={() => cambiaFiltro(setTema)(t)}
-              >
-                {t}
-              </button>
-            ))}
+          <div className="mb-6">
+            <div className="filtri">
+              <FiltroTema temi={temi} valore={tema} onCambia={cambiaFiltro(setTema)} />
+              <FiltroPeriodo valore={periodo} onCambia={cambiaFiltro(setPeriodo)} />
+              {province.length > 1 && (
+                <label className="filtro">
+                  <span className="filtro-etichetta">Provincia</span>
+                  <select
+                    className="form-control"
+                    value={provincia}
+                    onChange={(e) => cambiaFiltro(setProvincia)(e.target.value)}
+                  >
+                    {province.map((p) => (
+                      <option key={p} value={p}>{p === 'Tutte' ? 'Tutte le province' : p}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            <NotaPeriodo valore={periodo} />
           </div>
 
           {filtrati.length === 0 ? (

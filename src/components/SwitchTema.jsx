@@ -1,32 +1,22 @@
 import { useTema } from '../hooks/useTema.js'
 import { useLingua } from '../i18n/Lingua.jsx'
-import './SwitchTema.css'
+import { ICONE } from '../data/icone.js'
+import MenuPulsante from './MenuPulsante.jsx'
 
-// Icone ufficiali di Bootstrap Icons, importate come SVG: entra nel progetto solo il
-// codice di queste due icone e il colore si regola dal CSS (fill="currentColor").
-import iconaSole from 'bootstrap-icons/icons/sun-fill.svg?raw'
-import iconaLuna from 'bootstrap-icons/icons/moon-stars-fill.svg?raw'
-
-// Interruttore on/off in stile iOS: il pallino scorre e mostra il sole (chiaro) o la luna (scuro).
+// Pulsante del tema (icona del contrasto) con il menu: Chiaro / Scuro. Default: chiaro.
 export default function SwitchTema() {
-  const { tema, toggle } = useTema()
+  const { tema, setTema } = useTema()
   const { t } = useLingua()
-  const scuro = tema === 'dark'
-
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={scuro}
-      aria-label={t('tema.scuro')}
-      title={scuro ? t('tema.passaChiaro') : t('tema.passaScuro')}
-      className={`switch-tema ${scuro ? 'scuro' : ''}`}
-      onClick={toggle}
-    >
-      <span className="pallino" aria-hidden="true">
-        <span className="icona sole" dangerouslySetInnerHTML={{ __html: iconaSole }} />
-        <span className="icona luna" dangerouslySetInnerHTML={{ __html: iconaLuna }} />
-      </span>
-    </button>
+    <MenuPulsante
+      icona={ICONE.contrasto}
+      titolo={t('tema.scegli')}
+      voci={[
+        { valore: 'light', testo: t('tema.chiaro'), icona: ICONE.sole },
+        { valore: 'dark', testo: t('tema.scuro'), icona: ICONE.luna }
+      ]}
+      valore={tema}
+      onScegli={setTema}
+    />
   )
 }

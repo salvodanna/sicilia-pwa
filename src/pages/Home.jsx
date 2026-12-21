@@ -7,6 +7,8 @@ import { usePreferiti } from '../hooks/usePreferiti.js'
 import Hero from '../components/Hero.jsx'
 import MetaCard from '../components/MetaCard.jsx'
 import ArticoloCard from '../components/ArticoloCard.jsx'
+import Icona from '../components/Icona.jsx'
+import { ICONE } from '../data/icone.js'
 
 // Destinazioni mostrate in Home (le altre sono nella sezione Destinazioni)
 const METE_IN_HOME = ['palermo', 'catania', 'siracusa', 'taormina', 'cefalu', 'agrigento']
@@ -39,7 +41,7 @@ export default function Home() {
                 <h2 id="home-eventi" className="text-3xl fw-bold mb-1">Prossimi eventi</h2>
                 <p className="fg-secondary mb-0">Feste, concerti, mostre e sagre in programma in Sicilia.</p>
               </div>
-              <Link to="/eventi" className="btn-outline theme-primary">Tutti gli eventi →</Link>
+              <Link to="/eventi" className="btn-outline theme-primary">Tutti gli eventi <Icona svg={ICONE.avanti} /></Link>
             </div>
             <div className="row g-4">
               {prossimi.map((a) => (
@@ -57,7 +59,7 @@ export default function Home() {
               <h2 id="home-mete" className="text-3xl fw-bold mb-1">Scopri le destinazioni</h2>
               <p className="fg-secondary mb-0">Città d'arte, borghi, mare e natura: ogni scheda con i suoi eventi.</p>
             </div>
-            <Link to="/destinazioni" className="btn-outline theme-primary">Tutte le destinazioni →</Link>
+            <Link to="/destinazioni" className="btn-outline theme-primary">Tutte le destinazioni <Icona svg={ICONE.avanti} /></Link>
           </div>
           <div className="row g-4">
             {meteInHome.map((m) => (

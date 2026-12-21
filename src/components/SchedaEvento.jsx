@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { iconaTema } from '../data/iconeTemi.js'
+import Icona from './Icona.jsx'
+import { ICONE, iconaTema } from '../data/icone.js'
 import { quandoBreve } from '../data/quando.js'
 import './SchedaEvento.css'
 
@@ -36,33 +37,33 @@ export default function SchedaEvento({ luogo, onCambio }) {
             onError={() => setImmaginiRotte((r) => ({ ...r, [a.id]: true }))}
           />
         ) : (
-          <span className="scheda-segnaposto" aria-hidden="true">{iconaTema(a.tema)}</span>
+          <span className="scheda-segnaposto" aria-hidden="true"><Icona svg={iconaTema(a.tema)} /></span>
         )}
         <span className="scheda-tema">{a.tema}</span>
-        {a.in_evidenza && <span className="scheda-evidenza">📌 {a.in_evidenza}</span>}
+        {a.in_evidenza && <span className="scheda-evidenza"><Icona svg={ICONE.puntina} /> {a.in_evidenza}</span>}
       </div>
 
       <div className="scheda-corpo">
-        <p className="scheda-luogo">
-          📍 {nome}
+        <p className="scheda-luogo riga-icona">
+          <Icona svg={ICONE.luogo} /> {nome}
           {comune !== nome && <span> · {comune}</span>}
         </p>
         <h3 className="scheda-titolo">{a.titolo}</h3>
         {a.desc && <p className="scheda-desc">{a.desc}</p>}
-        {a.quando && <p className="scheda-quando">📅 {quandoBreve(a.quando)}</p>}
+        {a.quando && <p className="scheda-quando riga-icona"><Icona svg={ICONE.calendario} /> {quandoBreve(a.quando)}</p>}
         <p className="scheda-fonte">
           {a.fonte} · {formatoData.format(new Date(a.data))}
         </p>
 
         <div className="scheda-azioni">
           <Link to={`/articolo/${a.id}`} className="scheda-leggi">
-            Apri la scheda →
+            Apri la scheda <Icona svg={ICONE.avanti} />
           </Link>
           {totale > 1 && (
             <div className="scheda-nav" aria-label="Altri articoli in questo luogo">
-              <button type="button" onClick={() => vai(-1)} aria-label="Articolo precedente">‹</button>
+              <button type="button" onClick={() => vai(-1)} aria-label="Articolo precedente"><Icona svg={ICONE.precedente} /></button>
               <span>{indice + 1} di {totale}</span>
-              <button type="button" onClick={() => vai(1)} aria-label="Articolo successivo">›</button>
+              <button type="button" onClick={() => vai(1)} aria-label="Articolo successivo"><Icona svg={ICONE.successivo} /></button>
             </div>
           )}
         </div>

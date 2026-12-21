@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import iconaPuntina from 'bootstrap-icons/icons/pin-angle-fill.svg?raw'
-import { iconaTema } from '../data/iconeTemi.js'
+import Icona from './Icona.jsx'
+import { ICONE, iconaTema } from '../data/icone.js'
 import { testoDistanza } from '../data/luoghi.js'
-import { quandoBreve, statoEvento } from '../data/quando.js'
+import { quandoBreve, statoEvento, classeStato } from '../data/quando.js'
 
 const formatoData = new Intl.DateTimeFormat('it-IT', {
   day: 'numeric',
@@ -33,7 +33,7 @@ export default function ArticoloCard({ articolo, distanza }) {
       {in_evidenza && (
         // in_evidenza contiene il testo del badge (deciso in FONTI nello script Python)
         <span className="badge-evidenza">
-          <span className="icona" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconaPuntina }} />
+          <Icona svg={ICONE.puntina} />
           {in_evidenza}
         </span>
       )}
@@ -50,23 +50,23 @@ export default function ArticoloCard({ articolo, distanza }) {
         />
       ) : (
         <div className="articolo-img articolo-segnaposto" aria-hidden="true">
-          {iconaTema(tema)}
+          <Icona svg={iconaTema(tema)} />
         </div>
       )}
       <div className="card-body d-flex flex-column">
         <div className="d-flex flex-wrap gap-1 mb-2">
           <span className="badge badge-subtle theme-primary">{tema}</span>
           {luogo ? (
-            <span className="badge">📍 {luogo}{distanza != null && ` · ${testoDistanza(distanza)}`}</span>
+            <span className="badge badge-luogo"><Icona svg={ICONE.luogo} /> {luogo}{distanza != null && ` · ${testoDistanza(distanza)}`}</span>
           ) : (
             provincia !== 'Sicilia' && <span className="badge">{provincia}</span>
           )}
         </div>
 
         {q && (
-          <p className="text-sm fw-semibold fg-primary mb-1">
-            📅 {quandoBreve(q)}
-            {stato && stato !== 'Concluso' && <span className="badge stato-evento ms-2">{stato}</span>}
+          <p className="riga-icona text-sm fw-semibold fg-primary mb-1">
+            <Icona svg={ICONE.calendario} />{quandoBreve(q)}
+            {stato && stato !== 'Concluso' && <span className={`badge stato-evento ${classeStato(stato)} ms-1`}>{stato}</span>}
           </p>
         )}
 

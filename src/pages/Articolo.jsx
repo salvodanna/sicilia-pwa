@@ -1,19 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import iconaCalendario from 'bootstrap-icons/icons/calendar-event.svg?raw'
-import iconaPosto from 'bootstrap-icons/icons/geo-alt-fill.svg?raw'
-import iconaPuntina from 'bootstrap-icons/icons/pin-angle-fill.svg?raw'
+import Icona from '../components/Icona.jsx'
+import { ICONE, iconaTema } from '../data/icone.js'
 import { useArticoli } from '../hooks/useArticoli.js'
 import { useIndietro } from '../hooks/useIndietro.js'
 import MappaPiccola from '../components/MappaPiccola.jsx'
-import { iconaTema } from '../data/iconeTemi.js'
-import { quandoEsteso, statoEvento } from '../data/quando.js'
+import { quandoEsteso, statoEvento, classeStato } from '../data/quando.js'
 
 const formatoPubblicazione = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeStyle: 'short' })
 
-function Icona({ svg }) {
-  return <span className="icona" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
-}
 
 // Scheda riassuntiva di un articolo: titolo, immagine, quando e dove, estratto del testo
 // e il link all'articolo completo sul sito della testata.
@@ -61,7 +56,7 @@ export default function Articolo() {
   return (
     <main className="container py-6 scheda-articolo">
       <button type="button" className="btn-text theme-primary mb-4 px-0" onClick={indietro}>
-        ← Indietro
+        <Icona svg={ICONE.indietro} className="me-1" />Indietro
       </button>
 
       <article>
@@ -69,11 +64,11 @@ export default function Articolo() {
           {img && !immagineRotta ? (
             <img src={img} alt="" referrerPolicy="no-referrer" onError={() => setImmagineRotta(true)} />
           ) : (
-            <div className="articolo-segnaposto h-100" aria-hidden="true">{iconaTema(tema)}</div>
+            <div className="articolo-segnaposto h-100" aria-hidden="true"><Icona svg={iconaTema(tema)} /></div>
           )}
           {in_evidenza && (
             <span className="badge-evidenza">
-              <Icona svg={iconaPuntina} />
+              <Icona svg={ICONE.puntina} />
               {in_evidenza}
             </span>
           )}
@@ -82,7 +77,7 @@ export default function Articolo() {
         <div className="d-flex flex-wrap gap-1 mb-3">
           <span className="badge badge-subtle theme-primary">{tema}</span>
           {provincia !== 'Sicilia' && <span className="badge">Provincia di {provincia}</span>}
-          {stato && <span className={`badge stato-evento stato-${stato.replace(' ', '-').toLowerCase()}`}>{stato}</span>}
+          {stato && <span className={`badge stato-evento ${classeStato(stato)}`}>{stato}</span>}
         </div>
 
         <h1 className="text-3xl fw-bold mb-5">{titolo}</h1>
@@ -91,7 +86,7 @@ export default function Articolo() {
         <section className="card mb-5 info-evento" aria-label="Quando e dove">
           <div className="card-body">
             <div className="info-riga">
-              <Icona svg={iconaCalendario} />
+              <Icona svg={ICONE.calendario} />
               <div>
                 <p className="info-etichetta">Quando</p>
                 {q ? (
@@ -113,7 +108,7 @@ export default function Articolo() {
             </div>
 
             <div className="info-riga">
-              <Icona svg={iconaPosto} />
+              <Icona svg={ICONE.luogo} />
               <div>
                 <p className="info-etichetta">Dove</p>
                 {posto ? (
@@ -131,7 +126,7 @@ export default function Articolo() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Indicazioni stradali ↗
+                    Indicazioni stradali <Icona svg={ICONE.esterno} />
                   </a>
                 )}
               </div>
@@ -144,7 +139,7 @@ export default function Articolo() {
         {testo && <p className="text-lg scheda-articolo-testo mb-5">{testo}</p>}
 
         <a href={link} target="_blank" rel="noopener noreferrer" className="btn-solid theme-primary btn-lg mb-4">
-          Leggi l'articolo completo su {fonte} ↗
+          Leggi l'articolo completo su {fonte} <Icona svg={ICONE.esterno} className="ms-1" />
         </a>
         <p className="text-sm fg-secondary mb-0">
           Pubblicato da <span className="fw-semibold">{fonte}</span> il {formatoPubblicazione.format(new Date(data))}.

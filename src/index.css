@@ -39,6 +39,55 @@ body {
   background-color: light-dark(var(--sicilia-sabbia), #1a1410);
 }
 
+/* Icone di Bootstrap Icons (components/Icona.jsx): alte quanto il testo, colore del testo */
+.bi-icona {
+  display: inline-block;
+  line-height: 0;
+  vertical-align: -0.125em;
+}
+.bi-icona svg {
+  width: 1em;
+  height: 1em;
+}
+/* riga con icona + testo (data, luogo): icona centrata sull'altezza del testo */
+.riga-icona,
+.badge-luogo,
+.meta-eventi {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.badge-luogo,
+.meta-eventi {
+  display: inline-flex;
+}
+.badge-luogo .bi-icona {
+  color: var(--sicilia-arancio);
+}
+
+/* Piè di pagina arancione (in entrambi i temi) */
+/* la pagina occupa almeno tutto lo schermo: il piè di pagina resta in fondo anche se c'è poco */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.footer-sito {
+  margin-top: auto;
+  background: var(--sicilia-arancio);
+  color: #fff;
+}
+#root > main {
+  margin-bottom: 3rem;
+}
+.footer-sito p {
+  color: rgb(255 255 255 / 0.8);
+}
+.footer-sito a {
+  color: #fff;
+}
+
 /* Filigrana: carta della Sicilia di Abraham Ortelius (XVI sec., pubblico dominio), fissa dietro
    a tutte le pagine. Il file è in scala di grigi (carta bianca, linee scure):
    - "multiply" fa sparire il bianco e lascia solo le linee, tinte di seppia dal filtro;
@@ -53,7 +102,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('./assets/sfondo/mappa-sicilia-ortelius.jpg') center / cover no-repeat;
+  background: url('./assets/sfondo/mappa-sicilia-ortelius.png') center / cover no-repeat;
   opacity: var(--filigrana-opacita);
   mix-blend-mode: multiply;
   filter: sepia(0.8);
@@ -87,15 +136,17 @@ body::before {
 .meta-card:hover .meta-cover {
   transform: scale(1.03);
 }
+/* copertina di riserva della meta (senza foto): icona della categoria */
 .meta-cover-emoji {
   display: grid;
   place-items: center;
   font-size: 3.5rem;
+  color: rgb(255 255 255 / 0.85);
 }
 .meta-card:hover h2 {
   text-decoration: underline;
 }
-/* "📅 3 eventi" sopra la foto */
+/* "3 eventi" (con l'icona del calendario) sopra la foto */
 .meta-eventi {
   position: absolute;
   top: 0.6rem;
@@ -221,6 +272,7 @@ body::before {
   display: grid;
   place-items: center;
   font-size: 3rem;
+  color: var(--sicilia-arancio);
   background: linear-gradient(135deg, var(--bs-primary-bg-subtle), var(--bs-bg-2));
 }
 .articolo:hover h2 {
@@ -318,6 +370,33 @@ body::before {
 }
 .badge.stato-evento.stato-concluso {
   background: #6b7280;
+}
+.badge.stato-evento.stato-in-corso {
+  background: #c10000;
+}
+
+/* Filtri a menu a discesa (Eventi e Mappa): etichetta piccola sopra ogni menu */
+.filtri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 11rem;
+}
+.filtro-etichetta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-fg, #666);
+}
+.filtro .form-control {
+  width: 100%;
 }
 
 /* ---------- Mappa ---------- */
