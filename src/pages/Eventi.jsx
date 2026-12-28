@@ -5,6 +5,7 @@ import { useRipristinaScroll } from '../hooks/useRipristinaScroll.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 import FiltroPeriodo, { NotaPeriodo } from '../components/FiltroPeriodo.jsx'
 import FiltroTema from '../components/FiltroTema.jsx'
+import ConsoleFiltri from '../components/ConsoleFiltri.jsx'
 import { PERIODO_INIZIALE, intervalloPeriodo, nelPeriodo } from '../data/quando.js'
 
 const ARTICOLI_PER_PAGINA = 24
@@ -15,6 +16,7 @@ export default function Eventi() {
   const [tema, setTema] = useStatoSessione('eventi-tema', 'Tutti')
   const [provincia, setProvincia] = useStatoSessione('eventi-provincia', 'Tutte')
   const [periodo, setPeriodo] = useStatoSessione('eventi-periodo', PERIODO_INIZIALE)
+  const [comune, setComune] = useStatoSessione('eventi-comune', 'Tutti')
   const [quanti, setQuanti] = useStatoSessione('eventi-quanti', ARTICOLI_PER_PAGINA)
 
   // ...e anche il punto della pagina in cui si era
@@ -28,6 +30,15 @@ export default function Eventi() {
     () => ['Tutte', ...new Set(articoli.map((a) => a.provincia).filter((p) => p !== 'Sicilia').sort())],
     [articoli]
   )
+  // Comuni degli articoli (con quanti articoli ne parlano), solo della provincia scelta
+  const comuni = useMemo(() => {
+    const conta = new Map()
+    for (const a of articoli) {
+      if (!a.comune || (provincia !== 'Tutte' && a.provincia !== provincia)) continue
+      conta.set(a.comune, (conta.get(a.comune) ?? 0) + 1)
+    }
+    return [...conta].sort((x, y) => x[0].localeCompare(y[0], 'it'))
+  }, [articoli, provincia])
 
   // Gli articoli "in evidenza" (es. Visit Sicily) stanno in cima; per il resto l'ordine
   // resta quello del file, dal più recente (sort di JavaScript non cambia l'ordine dei pari)
@@ -39,13 +50,29 @@ export default function Eventi() {
         (a) =>
           (tema === 'Tutti' || a.tema === tema) &&
           (provincia === 'Tutte' || a.provincia === provincia) &&
+          (comune === 'Tutti' || a.comune === comune) &&
           nelPeriodo(a, intervallo)
       )
       .sort((a, b) => Boolean(b.in_evidenza) - Boolean(a.in_evidenza))
-  }, [articoli, tema, provincia, periodo])
+  }, [articoli, tema, provincia, comune, periodo])
 
   const cambiaFiltro = (fn) => (valore) => {
     fn(valore)
+    setQuanti(ARTICOLI_PER_PAGINA)
+  }
+  // cambiando provincia il comune scelto (di un'altra provincia) non ha più senso
+  const cambiaProvincia = (valore) => {
+    setProvincia(valore)
+    setComune('Tutti')
+    setQuanti(ARTICOLI_PER_PAGINA)
+  }
+  const attivi =
+    (tema !== 'Tutti') + (periodo.tipo !== 'tutte') + (provincia !== 'Tutte') + (comune !== 'Tutti')
+  const azzera = () => {
+    setTema('Tutti')
+    setPeriodo(PERIODO_INIZIALE)
+    setProvincia('Tutte')
+    setComune('Tutti')
     setQuanti(ARTICOLI_PER_PAGINA)
   }
 
@@ -74,7 +101,12 @@ export default function Eventi() {
       {dati && (
         <>
           <div className="mb-6">
-            <div className="filtri">
+            <ConsoleFiltri
+              attivi={attivi}
+              risultati={filtrati.length}
+              onAzzera={azzera}
+              nota={<NotaPeriodo valore={periodo} />}
+            >
               <FiltroTema temi={temi} valore={tema} onCambia={cambiaFiltro(setTema)} />
               <FiltroPeriodo valore={periodo} onCambia={cambiaFiltro(setPeriodo)} />
               {province.length > 1 && (
@@ -83,7 +115,7 @@ export default function Eventi() {
                   <select
                     className="form-control"
                     value={provincia}
-                    onChange={(e) => cambiaFiltro(setProvincia)(e.target.value)}
+                    onChange={(e) => cambiaProvincia(e.target.value)}
                   >
                     {province.map((p) => (
                       <option key={p} value={p}>{p === 'Tutte' ? 'Tutte le province' : p}</option>
@@ -91,8 +123,22 @@ export default function Eventi() {
                   </select>
                 </label>
               )}
-            </div>
-            <NotaPeriodo valore={periodo} />
+              <label className="filtro">
+                <span className="filtro-etichetta">Comune</span>
+                <select
+                  className="form-control"
+                  value={comune}
+                  onChange={(e) => cambiaFiltro(setComune)(e.target.value)}
+                >
+                  <option value="Tutti">Tutti i comuni</option>
+                  {/* il comune scelto resta nell'elenco anche se gli altri filtri lo svuotano */}
+                  {comune !== 'Tutti' && !comuni.some(([c]) => c === comune) && <option value={comune}>{comune}</option>}
+                  {comuni.map(([c, n]) => (
+                    <option key={c} value={c}>{c} ({n})</option>
+                  ))}
+                </select>
+              </label>
+            </ConsoleFiltri>
           </div>
 
           {filtrati.length === 0 ? (

@@ -113,7 +113,7 @@ export default function Hero() {
         {/* Le scritte di tutte le immagini stanno una sopra l'altra: è visibile solo
             quella dell'immagine attiva, e l'altezza non "salta" cambiando immagine */}
         {/* titolo della pagina per motori di ricerca e screen reader (non si vede) */}
-        <h1 className="visually-hidden">Sicily Compass</h1>
+        <h1 className="visually-hidden">SiciliaTurismo</h1>
         <div className="hero-scritte mb-6">
           {IMMAGINI.map((img, i) => (
             <div key={img.src} className={`hero-scritta ${i === attiva ? 'attiva' : ''}`} aria-hidden={i !== attiva}>

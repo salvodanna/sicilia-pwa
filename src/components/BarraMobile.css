@@ -1,0 +1,74 @@
+/* ---------- Barra di navigazione in basso (solo telefoni) ---------- */
+.barra-mobile {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .barra-mobile {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    /* sui telefoni senza tasto home la barra sta sopra la "lineetta" di sistema */
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 1100; /* sopra la mappa (Leaflet usa fino a 1000) */
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 4rem;
+    padding: 0 0.25rem;
+    border-radius: 1.25rem;
+    /* stesso effetto vetro della navbar in alto */
+    background: light-dark(rgb(255 255 255 / 0.7), rgb(28 25 23 / 0.7));
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .barra-mobile {
+      background: light-dark(rgb(255 255 255 / 0.96), rgb(28 25 23 / 0.96));
+    }
+  }
+
+  .barra-mobile-voce {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-width: 0;
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.1;
+    text-decoration: none;
+    color: var(--bs-secondary-color, #6c757d);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .barra-mobile-voce span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .barra-mobile-voce .bi-icona svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  /* pagina attuale: arancio, con una "pillola" chiara dietro l'icona */
+  .barra-mobile-voce.active {
+    color: var(--bs-primary-fg, var(--sicilia-arancio));
+    font-weight: 700;
+  }
+  .barra-mobile-voce .bi-icona {
+    padding: 0.2rem 0.9rem;
+    border-radius: 999px;
+    transition: background-color 0.2s;
+  }
+  .barra-mobile-voce.active .bi-icona {
+    background: color-mix(in oklch, var(--sicilia-arancio) 16%, transparent);
+  }
+
+  /* il fondo della pagina (footer arancio) non deve restare nascosto sotto la barra */
+  #root .footer-sito {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}

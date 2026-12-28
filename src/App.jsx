@@ -3,6 +3,10 @@ import { HashRouter, Routes, Route } from 'react-router'
 import { useOnline } from './hooks/useOnline.js'
 import { useLingua } from './i18n/Lingua.jsx'
 import Navbar from './components/Navbar.jsx'
+import BarraMobile from './components/BarraMobile.jsx'
+import logoRegione from './assets/hero/logo-regione.png'
+import Icona from './components/Icona.jsx'
+import { ICONE } from './data/icone.js'
 import Home from './pages/Home.jsx'
 import Eventi from './pages/Eventi.jsx'
 import Destinazioni from './pages/Destinazioni.jsx'
@@ -38,10 +42,30 @@ export default function App() {
       </Routes>
       </Suspense>
 
-      <footer className="footer-sito py-6 text-center text-sm">
-        Sicily Compass · PWA
-        <p className="text-xs mt-2 mb-0">{t('footer.mappa')}</p>
+      <footer className="footer-sito text-sm">
+        <div className="container">
+          {/* intestazione come una carta intestata: stemma, ente, assessorato e indirizzo
+              (indirizzo dal sito regione.sicilia.it, verificato il 2026-12-28) */}
+          <address className="footer-intestazione">
+            <img src={logoRegione} alt="" width="52" height="64" />
+            <div>
+              <strong className="footer-ente">Regione Siciliana</strong>
+              <span className="footer-assessorato">Assessorato del Turismo, dello Sport e dello Spettacolo</span>
+              <span className="footer-indirizzo">Via Notarbartolo, 9 · 90141 Palermo</span>
+              <a className="footer-email" href="mailto:assessore.turismo@regione.sicilia.it">
+                <Icona svg={ICONE.email} />assessore.turismo@regione.sicilia.it
+              </a>
+            </div>
+          </address>
+
+          <div className="footer-crediti">
+            <span className="footer-nome">SiciliaTurismo · PWA</span>
+            <p className="text-xs mb-0">{t('footer.mappa')}</p>
+          </div>
+        </div>
       </footer>
+
+      <BarraMobile />
     </HashRouter>
   )
 }

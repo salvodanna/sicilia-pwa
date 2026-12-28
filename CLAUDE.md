@@ -1,4 +1,4 @@
-# Scopri la Sicilia – PWA turistica
+# SiciliaTurismo – PWA turistica
 
 Contesto del progetto per Claude Code. Rispondi in **italiano**: l'autore lavora su Windows
 (PowerShell) e sta imparando React, Vite e GitHub Pages: spiega i passaggi in modo semplice.
@@ -41,7 +41,11 @@ Contesto del progetto per Claude Code. Rispondi in **italiano**: l'autore lavora
 
 ## Struttura
 ```
-src/pages/        Home.jsx (carosello, prossimi eventi, mete in evidenza), Destinazioni.jsx,
+src/pages/        Home.jsx (+Home.css: carosello; scheda di benvenuto col logo sopra il bordo dell'hero con
+                  4 accessi rapidi Oggi/Weekend/Vicino a te/Destinazioni; eventi in striscia a scorrimento;
+                  "Che Sicilia cerchi?" per categoria; mosaico di 5 mete; fascia con la carta di Ortelius,
+                  la rosa dei venti grande e i numeri; chiusura. I link preimpostano i filtri di Eventi e
+                  Destinazioni scrivendo in sessionStorage le chiavi di useStatoSessione), Destinazioni.jsx,
                   Destinazione.jsx (/destinazioni/:id), Eventi.jsx, Mappa.jsx, Articolo.jsx
                   (/articolo/:id). Mappa, Articolo e Destinazione caricate con React.lazy (Leaflet a parte)
 src/components/   Navbar (+.css, flottante a vetro), MenuPulsante (+.css: pulsante a pillola con
@@ -50,13 +54,17 @@ src/components/   Navbar (+.css, flottante a vetro), MenuPulsante (+.css: pulsan
                   Trinacria (logo SVG originale), MetaCard, ArticoloCard,
                   SchedaEvento (+.css, scheda del pin), ZoomConCtrl (Ctrl+rotella sulla mappa),
                   FiltroCategorie, CercaVicino (Mappa: GPS o località + raggio 5-30 km),
-                  FiltroTema + FiltroPeriodo (menu a discesa, classi .filtri/.filtro; Eventi e Mappa:
+                  FiltroTema + FiltroPeriodo (menu a discesa a pillola, stile in index.css con le variabili --bs-control-*, classi .filtri/.filtro; Eventi e Mappa:
                   oggi/domani/weekend/7 giorni/date a scelta;
                   logica in quando.js `intervalloPeriodo`/`nelPeriodo`: gli articoli SENZA data restano sempre,
                   un evento di più giorni basta che tocchi il periodo)
+                  ConsoleFiltri (+.css): contenitore dei filtri di Eventi e Mappa; sui telefoni (<768px)
+                  diventa un pulsante "Filtri" (numero dei filtri attivi) che apre un pannello dal basso
+                  con Azzera e "Mostra N risultati". Eventi ha anche il filtro Comune (`a.comune`, solo
+                  della provincia scelta; cambiando provincia si azzera)
                   PulsantePreferito (cuore heart/heart-fill), segnalino.js (pin geo-alt-fill,
                   per tutte le mappe; pallino giallo col numero se più articoli nello stesso punto),
-                  GruppiMappa (Mappa: sotto lo zoom 11 cerchio col totale se gli articoli sono più di 1;
+                  GruppiMappa (Mappa: sotto lo zoom 11 cerchio col totale in DM Serif Display se gli articoli sono più di 1;
                   scritto a mano, senza leaflet.markercluster)
 src/hooks/        useArticoli (scaricato una volta), useStatoSessione (filtri che restano tornando
                   indietro), useTema, usePreferiti, useOnline
@@ -108,8 +116,31 @@ public/data/      articoli.json (GENERATO, escluso da git)
   Gli articoli dei feed restano in italiano.
 - Footer arancione (`.footer-sito`) in entrambi i temi, sempre in fondo (`#root` flex a colonna).
 - Badge di stato evento: classe da `classeStato()` in `quando.js` (stessi colori in card e scheda).
-- Navbar: griglia a 3 colonne (marchio | Bussola.jsx | link + SwitchLingua + SwitchTema), larga
-  max 1320px; bussola nascosta sotto i 1200px.
+- Nome dell'app: **SiciliaTurismo** (prima "Sicily Compass"; deciso il 2026-12-28): navbar, <title>,
+  manifest (name e short_name), Hero, footer, `nav.marchio` in testi.js.
+- Navbar: griglia a 3 colonne (nome | logo dell'app | link + SwitchLingua + SwitchTema), larga
+  max 1320px, alta 6.25rem (`--altezza-navbar`): il logo (5.5rem) sta tutto dentro, senza sbordare. `grid-template-rows: 100%`:
+  nome, logo e link restano sulla linea di mezzo.
+  Link con icona Bootstrap solo da 1200px in su (sui tablet non ci starebbero, in tedesco);
+  elenco unico `VOCI_MENU` in BarraMobile.jsx, usato anche dalla navbar.
+- Footer: `padding-block: 3.5rem` in index.css (non le classi py-*).
+- Footer: intestazione `<address class="footer-intestazione">` (stemma | Regione Siciliana, Assessorato
+  del Turismo, dello Sport e dello Spettacolo, Via Notarbartolo 9, 90141 Palermo,
+  assessore.turismo@regione.sicilia.it: dal sito regione.sicilia.it), sotto una linea e i crediti. Lo stemma non è più nella navbar.
+  Logo dell'app = disegno dell'autore (rosa dei venti con Trinacria), originale
+  `Logo_Turismo_Sicilia.png` 1920x1080 su crema #fff7ea. `scripts/crea_logo.py` (Pillow+numpy, a mano)
+  genera `src/assets/logo/` (logo-completo.png con N/S/E/W, non usato; logo-navbar.png e
+  logo-navbar-scuro.png = rosa SENZA lettere e SENZA sfondo, solo il disco della Trinacria resta crema
+  e più contrastato) + logo-grande.webp e logo-grande-scuro.webp (640 px, per la Home: `<LogoApp grande />`)
+  e `public/icons/` (favicon.ico 16/32/48, favicon-96, apple-touch-icon,
+  icon-192/512 e icon-maskable-512 con margine, su crema).
+  `LogoApp.jsx` mette le due versioni; il CSS mostra quella schiarita in tema scuro e sopra l'hero.
+  Logo al centro sopra i 1200px (5.5rem), accanto allo stemma 768-1199px,
+  di nuovo al centro sotto i 768px.
+- Telefoni (sotto i 768px): `BarraMobile.jsx` (+.css) = barra fissa in basso con Home, Destinazioni,
+  Eventi, Mappa (icone house-door, signpost-split, calendar-date, map); i link in alto si nascondono
+  (`.navbar-link`). Il footer ha più spazio sotto per non finire dietro la barra.
+  Prove da telefono: Chrome headless non scende sotto ~526px di larghezza, usare un iframe largo 390.
 - Filigrana di sfondo: carta "Siciliae Veteris Typus" di Ortelius (BnF via Commons, pubblico
   dominio, originale BnF btv1b59639181 da 6016 px) in `src/assets/sfondo/`: PNG a 4 toni di
   grigio, 2400 px, ~560 KB (grana della carta tolta: più nitida e leggera di un JPEG), su `body::before`
@@ -117,12 +148,18 @@ public/data/      articoli.json (GENERATO, escluso da git)
 - Destinazioni: gli eventi di una meta sono gli articoli con `comune` ESATTAMENTE in
   `meta.comuni` (città = un comune; Etna, Eolie, Madonie = elenco di comuni).
   Foto da Wikimedia Commons con licenza libera: autore e licenza sempre citati nella scheda.
-- Stemma della Regione Siciliana nella navbar (`src/assets/hero/logo-regione.png`): l'autore
+- Stemma della Regione Siciliana nel footer (`src/assets/hero/logo-regione.png`): l'autore
   lavora per la Regione Siciliana e l'app è per la Regione (deciso il 2026-12-16). Registrare un marchio con la parola "Sicilia" richiede
   l'autorizzazione della Regione.
 - Contenuti delle testate: titolo, anteprima dal feed, estratto breve dalla pagina
   (`LUNGHEZZA_ESTRATTO` = 500 caratteri in dettagli_evento.py), immagine e link all'originale.
   Mai il testo intero: la scheda rimanda sempre all'articolo completo.
+- Scheda articolo, azioni (`src/data/azioniEvento.js` + `AzioniEvento.jsx`): "Indicazioni" su Google
+  Maps per NOME, mai coordinate (Google le aggancia al bar più vicino): all'indirizzo se `dove`
+  contiene via/piazza/corso/lungomare…, altrimenti al comune. "Condividi" (navigator.share, se
+  manca copia il link) e "Aggiungi al calendario" (se c'è la data e l'evento non è concluso):
+  Google Calendar (link già compilato) o file .ics (Apple, Outlook; fuso Europe/Rome; senza orario
+  = tutto il giorno, con orario senza fine = 2 ore).
 - Tessere mappa: OpenStreetMap (non salvate in cache). Alternativa valutata: CARTO (chiave
   gratuita). Google Maps richiede account Cloud con fatturazione e riscrittura della pagina.
 - Nomi candidati per l'app: Talè, Unni Vaju, Taliàmu, Trepunte, Viaggiu, Isolìa;

@@ -1,6 +1,6 @@
 /* ---------- Navbar flottante con effetto vetro smerigliato ---------- */
 .navbar-vetro {
-  --altezza-navbar: 3.5rem;
+  --altezza-navbar: 6.25rem; /* alta abbastanza da contenere tutto il logo */
   --distanza-navbar: 0.75rem; /* spazio dal bordo superiore della finestra */
 
   position: sticky; /* resta in alto scorrendo la pagina */
@@ -38,7 +38,7 @@ body:has(.hero) .navbar-vetro {
   margin-bottom: calc(-1 * (var(--altezza-navbar) + var(--distanza-navbar)));
 }
 body:has(.hero) .hero {
-  padding-top: calc(var(--altezza-navbar, 3.5rem) + 1.5rem);
+  padding-top: calc(var(--altezza-navbar, 6.25rem) + 1.5rem);
 }
 /* Sopra la foto scura i link diventano chiari, finché la pagina non scorre */
 body:has(.hero) .navbar-vetro.sopra-hero {
@@ -61,16 +61,13 @@ body:has(.hero) .navbar-vetro.sopra-hero .nav-link:hover {
   transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
 }
 
-/* Stemma accanto al nome */
+/* Nome dell'app (e, sui tablet, il logo accanto) */
 .navbar-vetro .navbar-brand {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-}
-.logo-marchio {
-  height: 28px;
-  width: auto;
-  flex-shrink: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
 }
 
 /* Il banner "sei offline" sta sopra la navbar */
@@ -82,6 +79,8 @@ body:has(.hero) .navbar-vetro.sopra-hero .nav-link:hover {
 .navbar-vetro .navbar-griglia {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  /* una sola riga alta quanto la barra: nome, logo e link stanno tutti sulla linea di mezzo */
+  grid-template-rows: 100%;
   align-items: center;
   gap: 1rem;
 }
@@ -96,35 +95,115 @@ body:has(.hero) .navbar-vetro.sopra-hero .nav-link:hover {
   gap: 0.6rem;
 }
 
-/* Bussola: colore del marchio, ago che ruota un poco al passaggio del mouse */
-.navbar-bussola {
-  width: 2.4rem;
-  height: 2.4rem;
+/* Link con icona (stesse icone della barra in basso dei telefoni) */
+.navbar-link .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.navbar-link .nav-link .bi-icona {
+  opacity: 0.75;
+  transition: opacity 0.2s, color 0.2s;
+}
+.navbar-link .nav-link:hover .bi-icona,
+.navbar-link .nav-link.active .bi-icona {
+  opacity: 1;
+}
+/* pagina attuale: icona arancio (bianca sopra la foto dell'hero, dove l'arancio non si leggerebbe) */
+.navbar-link .nav-link.active .bi-icona {
   color: var(--bs-primary-fg, var(--sicilia-arancio));
 }
-.bussola-ago {
-  transform-origin: 32px 32px;
-  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.navbar-vetro:hover .bussola-ago {
-  transform: rotate(20deg);
-}
-.sopra-hero .navbar-bussola {
+.sopra-hero .navbar-link .nav-link.active .bi-icona {
   color: #fff;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bussola-ago {
-    transition: none;
+/* tablet: niente icone, i link (soprattutto in tedesco) non ci starebbero */
+@media (max-width: 1199.98px) {
+  .navbar-link .nav-link .bi-icona {
+    display: none;
   }
 }
 
-/* Schermi più stretti di 1200 px: niente bussola. Con i link in tedesco o francese (più
-   lunghi) la colonna di destra supera metà barra e la bussola non sarebbe più al centro */
+/* ---------- Logo dell'app (LogoApp.jsx): rosa dei venti senza sfondo ---------- */
+.logo-app {
+  display: block;
+  position: relative;
+  flex-shrink: 0;
+}
+.logo-app img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* un filo d'ombra stacca i tratti sottili dal vetro */
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.18));
+}
+/* versione chiara o scura del disegno, secondo lo sfondo */
+.logo-app .logo-app-scuro,
+[data-bs-theme='dark'] .logo-app .logo-app-chiaro,
+.sopra-hero .logo-app .logo-app-chiaro {
+  display: none;
+}
+[data-bs-theme='dark'] .logo-app .logo-app-scuro,
+.sopra-hero .logo-app .logo-app-scuro {
+  display: block;
+}
+/* al centro: sta tutto dentro la barra (5.5rem su 6.25rem), con un filo di margine */
+.logo-app-centro {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+/* accanto allo stemma: solo sui tablet (vedi sotto) */
+.logo-app-marchio {
+  display: none;
+  width: 5rem;
+  height: 5rem;
+  margin: 0 -0.25rem;
+}
+
+/* Tablet (768-1199 px): il logo passa accanto allo stemma. Con i link in tedesco o francese
+   (più lunghi) la colonna di destra supera metà barra e il logo non sarebbe più al centro */
 @media (max-width: 1199.98px) {
   .navbar-vetro .navbar-griglia {
     grid-template-columns: auto 1fr;
   }
-  .navbar-bussola {
+  .logo-app-centro {
     display: none;
+  }
+  .logo-app-marchio {
+    display: block;
+  }
+}
+
+/* Telefoni (sotto i 768 px): i link vanno nella barra in basso (BarraMobile), in alto restano
+   stemma | logo al centro | lingua e tema */
+@media (max-width: 767.98px) {
+  .navbar-vetro {
+    --altezza-navbar: 5.25rem;
+  }
+  .navbar-vetro .navbar-griglia {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.5rem;
+  }
+  .navbar-destra {
+    gap: 0.4rem;
+  }
+  .navbar-link {
+    display: none;
+  }
+  .logo-app-marchio {
+    display: none;
+  }
+  .logo-app-centro {
+    display: block;
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+  .navbar-vetro .navbar-brand {
+    font-size: 1rem;
+  }
+}
+/* telefoni molto stretti: nome più piccolo, per non toccare il logo */
+@media (max-width: 379.98px) {
+  .navbar-vetro .navbar-brand {
+    font-size: 0.85rem;
   }
 }

@@ -1,0 +1,151 @@
+/* ---------- Console dei filtri (ConsoleFiltri.jsx) ---------- */
+
+/* Computer e tablet: si vedono solo i filtri in riga */
+.console-filtri-apri,
+.console-filtri-velo,
+.console-filtri-testa,
+.console-filtri-piede {
+  display: none;
+}
+
+/* Telefoni: pulsante "Filtri" + pannello che sale dal basso */
+@media (max-width: 767.98px) {
+  .console-filtri-apri {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border-radius: 999px;
+    border: 1px solid light-dark(rgb(194 65 12 / 0.3), rgb(251 146 60 / 0.35));
+    background: light-dark(rgb(255 255 255 / 0.8), rgb(41 37 36 / 0.8));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(194 65 12 / 0.08);
+    color: var(--bs-fg-body, inherit);
+    font-weight: 600;
+  }
+  .console-filtri-apri .bi-icona {
+    color: var(--sicilia-arancio);
+  }
+  [data-bs-theme='dark'] .console-filtri-apri .bi-icona {
+    color: #fb923c;
+  }
+  /* numero dei filtri attivi */
+  .console-filtri-numero {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--sicilia-arancio);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* velo scuro dietro la console: toccandolo si chiude */
+  .console-filtri-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1190; /* sopra navbar e barra in basso (1100) */
+    background: rgb(0 0 0 / 0.4);
+    animation: console-velo 0.2s ease-out;
+  }
+
+  .console-filtri {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1200;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--bs-bg-body, #fff);
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.25);
+    /* chiusa: nascosta sotto il bordo dello schermo */
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
+  }
+  .console-filtri.aperta {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* "maniglia" e titolo */
+  .console-filtri-testa {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0 1rem;
+    position: relative;
+  }
+  .console-filtri-testa::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.5rem;
+    height: 0.3rem;
+    margin-left: -1.25rem;
+    border-radius: 999px;
+    background: var(--bs-border-color, #ddd);
+  }
+  .console-filtri-titolo {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.5rem;
+  }
+  .console-filtri-chiudi {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bs-bg-2, #f1f1f1);
+    color: inherit;
+  }
+
+  /* nella console i filtri vanno uno sotto l'altro, larghi quanto lo schermo */
+  .console-filtri .filtri {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+  .console-filtri .filtro {
+    min-width: 0;
+  }
+
+  .console-filtri-piede {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .console-filtri-piede button {
+    min-height: 2.9rem;
+    border-radius: 999px;
+  }
+}
+
+@keyframes console-velo {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-filtri,
+  .console-filtri.aperta {
+    transition: none;
+  }
+  .console-filtri-velo {
+    animation: none;
+  }
+}

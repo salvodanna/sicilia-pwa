@@ -1,0 +1,60 @@
+/* Pulsanti Condividi / Aggiungi al calendario della scheda articolo (AzioniEvento.jsx).
+   Il menu riusa lo stile di .menu-pulsante-elenco (MenuPulsante.css). */
+.azioni-evento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+.azioni-evento > button,
+.azioni-calendario > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+}
+.azioni-calendario {
+  position: relative;
+}
+.azioni-calendario-elenco {
+  left: 0;
+  right: auto;
+  min-width: 15rem;
+  z-index: 1000;
+}
+.azioni-calendario-elenco a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.azioni-calendario-elenco button {
+  padding-block: 0.55rem;
+}
+.azioni-calendario-elenco a:hover,
+.azioni-calendario-elenco a:focus-visible {
+  background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  outline: none;
+}
+.azioni-calendario-elenco small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+/* Telefoni: i due pulsanti a tutta larghezza, il menu sotto */
+@media (max-width: 575.98px) {
+  .azioni-evento > button,
+  .azioni-calendario,
+  .azioni-calendario > button {
+    width: 100%;
+    justify-content: center;
+  }
+  .azioni-calendario-elenco {
+    right: 0;
+  }
+}

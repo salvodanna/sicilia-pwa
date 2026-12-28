@@ -5,6 +5,8 @@ import { ICONE, iconaTema } from '../data/icone.js'
 import { useArticoli } from '../hooks/useArticoli.js'
 import { useIndietro } from '../hooks/useIndietro.js'
 import MappaPiccola from '../components/MappaPiccola.jsx'
+import AzioniEvento from '../components/AzioniEvento.jsx'
+import { destinazione, linkIndicazioni } from '../data/azioniEvento.js'
 import { quandoEsteso, statoEvento, classeStato } from '../data/quando.js'
 
 const formatoPubblicazione = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeStyle: 'short' })
@@ -52,6 +54,11 @@ export default function Articolo() {
   const posto = dove && nomeLuogo && !dove.toLowerCase().includes((comune || luogo).toLowerCase())
     ? `${dove}, ${comune || luogo}`
     : dove || nomeLuogo
+  // Indicazioni: all'indirizzo, se l'articolo ne indica uno; altrimenti al comune (azioniEvento.js)
+  const meta = destinazione(a)
+  // Luogo per il calendario: l'indirizzo completo, oppure il posto come lo mostriamo
+  const luogoCalendario = meta?.indirizzo ? meta.testo : posto ? `${posto}, Sicilia` : meta?.testo
+  const conCalendario = Boolean(q) && stato !== 'Concluso'
 
   return (
     <main className="container py-6 scheda-articolo">
@@ -119,14 +126,16 @@ export default function Articolo() {
                     Luogo preciso non indicato: controlla l'articolo originale.
                   </p>
                 )}
-                {lat != null && (
+                {meta && (
                   <a
-                    className="text-sm"
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`}
+                    className="text-sm link-indicazioni"
+                    href={linkIndicazioni(meta)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Indicazioni stradali <Icona svg={ICONE.esterno} />
+                    <Icona svg={ICONE.indicazioni} />
+                    {meta.indirizzo ? "Indicazioni per l'indirizzo" : `Indicazioni per ${comune || luogo || "il luogo"}`}
+                    <Icona svg={ICONE.esterno} />
                   </a>
                 )}
               </div>
@@ -135,6 +144,8 @@ export default function Articolo() {
             {lat != null && <MappaPiccola punti={[{ lat, lon }]} />}
           </div>
         </section>
+
+        <AzioniEvento a={a} luogo={luogoCalendario} calendario={conCalendario} />
 
         {testo && <p className="text-lg scheda-articolo-testo mb-5">{testo}</p>}
 

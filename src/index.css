@@ -75,6 +75,7 @@ body {
 }
 .footer-sito {
   margin-top: auto;
+  padding-block: 3.5rem; /* più alto delle classi py-* di Bootstrap */
   background: var(--sicilia-arancio);
   color: #fff;
 }
@@ -86,6 +87,82 @@ body {
 }
 .footer-sito a {
   color: #fff;
+}
+/* Intestazione (carta intestata): stemma a sinistra, ente / assessorato / indirizzo accanto */
+.footer-intestazione {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  font-style: normal; /* <address> sarebbe in corsivo */
+}
+.footer-intestazione img {
+  height: 64px;
+  width: auto;
+  flex-shrink: 0;
+  /* un filo d'ombra stacca lo stemma (rosso e giallo) dall'arancio */
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25));
+}
+.footer-intestazione > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid rgb(255 255 255 / 0.45);
+  line-height: 1.25;
+}
+.footer-ente {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+}
+.footer-assessorato {
+  font-weight: 600;
+}
+.footer-indirizzo {
+  color: rgb(255 255 255 / 0.85);
+}
+.footer-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+  text-decoration: none;
+  /* l'indirizzo è lungo: sui telefoni stretti può andare a capo */
+  overflow-wrap: anywhere;
+}
+.footer-email:hover {
+  text-decoration: underline;
+}
+@media (max-width: 575.98px) {
+  .footer-email {
+    justify-content: center;
+  }
+}
+/* crediti sotto, separati da una linea sottile */
+.footer-crediti {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+  text-align: center;
+}
+.footer-nome {
+  font-weight: 600;
+}
+.footer-crediti p {
+  margin-top: 0.35rem;
+}
+/* telefoni: stemma sopra, testo centrato */
+@media (max-width: 575.98px) {
+  .footer-intestazione {
+    flex-direction: column;
+    text-align: center;
+  }
+  .footer-intestazione > div {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
 }
 
 /* Filigrana: carta della Sicilia di Abraham Ortelius (XVI sec., pubblico dominio), fissa dietro
@@ -194,8 +271,11 @@ body::before {
 /* ---------- Scheda di una destinazione ---------- */
 .destinazione-copertina {
   position: relative;
-  aspect-ratio: 21 / 9;
-  min-height: 16rem;
+  /* Altezza che cresce con lo schermo (circa 21:9 sul computer, almeno 16rem sul telefono).
+     NON usare aspect-ratio + min-height: il browser allargherebbe la foto in proporzione
+     (16rem x 21/9 = 597 px) e la pagina diventerebbe più larga dello schermo del telefono. */
+  width: 100%;
+  height: clamp(16rem, 40vw, 34rem);
   border-radius: var(--bs-border-radius-lg, 0.75rem);
   overflow: hidden;
   background: #1c1917;
@@ -237,10 +317,7 @@ body::before {
   text-decoration: underline;
 }
 
-/* ---------- Home ---------- */
-.home-mappa {
-  background: linear-gradient(135deg, var(--bs-primary-bg-subtle, #fde8d7), var(--bs-bg-2, #f3efe9));
-}
+/* Home: stile in src/pages/Home.css */
 
 .offline-banner {
   position: sticky;
@@ -389,14 +466,50 @@ body::before {
   min-width: 11rem;
 }
 .filtro-etichetta {
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding-inline-start: 1rem; /* allineata al testo dentro la pillola */
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--bs-secondary-fg, #666);
+  letter-spacing: 0.08em;
+  color: var(--sicilia-arancio);
 }
+[data-bs-theme='dark'] .filtro-etichetta {
+  color: #fb923c;
+}
+/* Menu a discesa e date dei filtri: pillola su "vetro" caldo, freccia arancio, ombra leggera.
+   Si cambiano le variabili di Bootstrap 6 (--bs-control-*), non le sue regole */
 .filtro .form-control {
+  --bs-control-min-height: 2.75rem;
+  --bs-control-padding-x: 1rem;
+  --bs-control-border-radius: 999px;
+  --bs-control-bg: light-dark(rgb(255 255 255 / 0.75), rgb(41 37 36 / 0.75));
+  --bs-control-border-color: light-dark(rgb(194 65 12 / 0.22), rgb(251 146 60 / 0.25));
+  --bs-control-box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(194 65 12 / 0.06);
+  --bs-control-select-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23c2410c' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m3 6 5 5 5-5'/%3e%3c/svg%3e");
+  --bs-control-select-bg-dark: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fb923c' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m3 6 5 5 5-5'/%3e%3c/svg%3e");
+  --bs-control-select-bg-position: right 1rem center;
+  --bs-control-select-bg-size: 14px 14px;
   width: 100%;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.filtro .form-control:hover {
+  --bs-control-border-color: light-dark(rgb(194 65 12 / 0.5), rgb(251 146 60 / 0.55));
+  --bs-control-bg: light-dark(#fff, rgb(41 37 36 / 0.95));
+}
+.filtro .form-control:focus,
+.filtro .form-control:focus-visible {
+  --bs-control-border-color: var(--sicilia-arancio);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(194 65 12 / 0.18);
+}
+/* l'elenco che si apre lo disegna il sistema: qui si può solo dargli i colori del tema */
+.filtro select option {
+  background: var(--bs-bg-body, #fff);
+  color: var(--bs-fg-body, inherit);
 }
 
 /* ---------- Mappa ---------- */
@@ -464,8 +577,11 @@ body::before {
   border-radius: 50%;
   background: var(--sicilia-arancio);
   color: #fff;
-  font-weight: 700;
-  font-size: 0.9rem;
+  /* numero con il font dei titoli (DM Serif Display, ha un solo peso: niente grassetto finto) */
+  font-family: 'DM Sans Variable', Georgia, serif;
+  font-weight: 400;
+  font-size: 1.05rem;
+  line-height: 1;
   border: 3px solid #fff;
   box-shadow: 0 0 0 4px rgb(194 65 12 / 0.25), 0 2px 6px rgb(0 0 0 / 0.35);
   cursor: zoom-in;
@@ -519,12 +635,17 @@ body::before {
   background: #1a1a1a;
 }
 
-/* Su telefono: link della navbar più compatti, così ci stanno tutti */
-@media (max-width: 575.98px) {
-  .navbar {
-    --bs-navbar-nav-link-padding-x: 0.4rem;
-  }
-  .navbar .container {
-    gap: 0.25rem;
-  }
+/* "Indicazioni per …" sotto il luogo della scheda articolo */
+.link-indicazioni {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-weight: 600;
+}
+/* "Leggi l'articolo completo su …": sui telefoni stretti il testo va a capo invece di sbordare */
+.scheda-articolo a.btn-lg {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }

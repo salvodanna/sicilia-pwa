@@ -17,21 +17,22 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       selfDestroying: !CACHE_OFFLINE,
       registerType: 'autoUpdate',
-      includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon.ico', 'icons/favicon-96.png', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Sicily Compass',
-        short_name: 'Sicilia',
+        name: 'SiciliaTurismo',
+        short_name: 'SiciliaTurismo',
         description: 'Guida turistica alla Sicilia: mete, borghi, mare e sapori.',
         lang: 'it',
         start_url: '.',
         scope: '.',
         display: 'standalone',
-        background_color: '#fffaf3',
+        background_color: '#fff7ea',
         theme_color: '#c2410c',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          // maskable: con più margine, perché Android ritaglia l'icona a cerchio o "squircle"
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
       workbox: {

@@ -11,6 +11,7 @@ import CercaVicino from '../components/CercaVicino.jsx'
 import GruppiMappa from '../components/GruppiMappa.jsx'
 import FiltroPeriodo, { NotaPeriodo } from '../components/FiltroPeriodo.jsx'
 import FiltroTema from '../components/FiltroTema.jsx'
+import ConsoleFiltri from '../components/ConsoleFiltri.jsx'
 import { PERIODO_INIZIALE, intervalloPeriodo, nelPeriodo } from '../data/quando.js'
 import ArticoloCard from '../components/ArticoloCard.jsx'
 import { distanzaKm, testoDistanza } from '../data/luoghi.js'
@@ -137,11 +138,18 @@ export default function Mappa() {
       </p>
 
       <div className="mb-4">
-        <div className="filtri">
+        <ConsoleFiltri
+          attivi={(tema !== 'Tutti') + (periodo.tipo !== 'tutte')}
+          risultati={luoghi.reduce((n, l) => n + l.articoli.length, 0)}
+          onAzzera={() => {
+            setTema('Tutti')
+            setPeriodo(PERIODO_INIZIALE)
+          }}
+          nota={<NotaPeriodo valore={periodo} />}
+        >
           <FiltroTema temi={temi} valore={tema} onCambia={setTema} />
           <FiltroPeriodo valore={periodo} onCambia={setPeriodo} />
-        </div>
-        <NotaPeriodo valore={periodo} />
+        </ConsoleFiltri>
       </div>
 
       <CercaVicino centro={centro} raggio={raggio} onCentro={setCentro} onRaggio={setRaggio} />

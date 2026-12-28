@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import SwitchTema from './SwitchTema.jsx'
 import SwitchLingua from './SwitchLingua.jsx'
-import Bussola from './Bussola.jsx'
+import LogoApp from './LogoApp.jsx'
+import Icona from './Icona.jsx'
+import { VOCI_MENU } from './BarraMobile.jsx'
 import { useLingua } from '../i18n/Lingua.jsx'
 import './Navbar.css'
-import logoRegione from '../assets/hero/logo-regione.png'
 
 // true finché la navbar sta sopra l'immagine dell'hero (in cima alla Home)
 function useSopraHero() {
@@ -33,31 +34,28 @@ export default function Navbar() {
 
   return (
     <nav className={`navbar navbar-expand navbar-vetro ${sopraHero ? 'sopra-hero' : ''}`}>
-      {/* tre colonne: marchio | bussola al centro | link e controlli */}
+      {/* tre colonne: nome | logo al centro | link e controlli */}
       <div className="container navbar-griglia">
         <NavLink to="/" className="navbar-brand fw-bold fg-primary" aria-label={t('nav.marchio')}>
-          {/* stemma della Regione Siciliana (file 78x96 px, mostrato alto 28 px);
-              su telefono resta solo lo stemma, per lasciare spazio ai link */}
-          <img src={logoRegione} alt="" className="logo-marchio" width="23" height="28" />
-          <span className="d-none sm:d-inline">SICILY COMPASS</span>
+          {/* tablet (768-1199 px): il logo dell'app sta qui, accanto allo stemma */}
+          <LogoApp className="logo-app-marchio" />
+          <span className="navbar-nome">SiciliaTurismo</span>
         </NavLink>
 
-        <Bussola className="navbar-bussola" />
+        {/* logo dell'app (rosa dei venti con la Trinacria) al centro: computer e telefoni */}
+        <LogoApp className="logo-app-centro" />
 
         <div className="navbar-destra">
-          <ul className="navbar-nav">
-            <li className="nav-item">
-              <NavLink to="/" end className="nav-link">{t('nav.home')}</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink to="/destinazioni" className="nav-link">{t('nav.destinazioni')}</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink to="/eventi" className="nav-link">{t('nav.eventi')}</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink to="/mappa" className="nav-link">{t('nav.mappa')}</NavLink>
-            </li>
+          {/* sui telefoni i link passano nella barra in basso (BarraMobile) */}
+          <ul className="navbar-nav navbar-link">
+            {VOCI_MENU.map((v) => (
+              <li key={v.to} className="nav-item">
+                <NavLink to={v.to} end={v.end} className="nav-link">
+                  <Icona svg={v.icona} />
+                  {t(v.testo)}
+                </NavLink>
+              </li>
+            ))}
           </ul>
 
           <SwitchLingua />
