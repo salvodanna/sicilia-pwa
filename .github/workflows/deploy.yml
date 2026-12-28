@@ -51,6 +51,15 @@ jobs:
           export ARTICOLI_PRECEDENTI="https://${OWNER}.github.io/${REPO}/data/articoli.json"
           python scripts/raccogli_articoli.py
 
+      # 1b) Raccolta dei bandi per l'Area operatori -> public/data/bandi.json
+      - name: Raccogli bandi
+        continue-on-error: true
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          export BANDI_PRECEDENTI="https://${OWNER}.github.io/${REPO}/data/bandi.json"
+          python scripts/raccogli_bandi.py
+
       # 2) Build del sito
       - uses: actions/setup-node@v7
         with:

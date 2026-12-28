@@ -66,7 +66,7 @@ src/components/   Navbar (+.css, flottante a vetro), MenuPulsante (+.css: pulsan
                   per tutte le mappe; pallino giallo col numero se più articoli nello stesso punto),
                   GruppiMappa (Mappa: sotto lo zoom 11 cerchio col totale in DM Serif Display se gli articoli sono più di 1;
                   scritto a mano, senza leaflet.markercluster)
-src/hooks/        useArticoli (scaricato una volta), useStatoSessione (filtri che restano tornando
+src/hooks/        useDatiJson (legge un file di public/data/ una volta sola) -> useArticoli, useBandi, useStatoSessione (filtri che restano tornando
                   indietro), useTema, usePreferiti, useOnline
 src/data/         mete.js (23 mete: comuni, wiki, foto), destinazioni.js (foto, eventi della meta),
                   fotoMete.json (crediti delle foto), icone.js, quando.js (date degli eventi in italiano), luoghi.js (comuni da scripts/comuni_sicilia.json,
@@ -109,6 +109,44 @@ public/data/      articoli.json (GENERATO, escluso da git)
 - Verifica senza salvare: `python scripts/raccogli_articoli.py --prova --dettagli`
   (anche `--fonte NOME`, `--feed URL [--non-filtrare]`). Riepilogo anche nel Summary di GitHub.
 
+## Area operatori: bandi (scripts/raccogli_bandi.py -> public/data/bandi.json)
+- Pagina `#/operatori` (Operatori.jsx + .css, BandoCard.jsx; colore blu mare: le variabili
+  `--bs-primary-*` sono ridefinite su `.area-operatori`). Link nel footer ("Sei un operatore
+  turistico?"), niente schermata iniziale col ruolo (scelta discussa: rallenterebbe i turisti e i link condivisi).
+- Fonti (`FONTI_BANDI`, tipi): Regione Siciliana bandi filtrati per Dipartimento Turismo
+  (`regione`, HTML, group 18); EuroInfoSicilia tabelle avvisi attivi PR FESR (`fesr`, API WP
+  pagina 154912; il server non invia i certificati intermedi -> `scripts/certificati/euroinfosicilia.pem`);
+  IRFIS categoria 46 "Misure aperte" (`wp_api`); Ministero del Turismo feed, solo categoria
+  "Avvisi pubblici" (`feed`, con `browser: True`: Radware blocca i nomi da robot e anche chi fa
+  troppe richieste); Portale operatori italia.it = 7 servizi digitali -> `strumenti` (non bandi).
+  Il link IRFIS "incentivisicilia" è lo sportello SPID per le domande, non un elenco.
+- `settore`: turismo (parole/dipartimento) o imprese (incentivi per tutte le imprese); `ESCLUDI`
+  scarta prima casa, sanità, interpelli, graduatorie... Scadenza: dalla fonte o dal testo
+  (date dopo "scadenza/entro/termine…", la più lontana) con `scadenza_da: 'testo'`.
+- Archivio: `BANDI_PRECEDENTI` (file online); scaduti visibili 30 giorni, senza scadenza 180.
+- Prova: `python scripts/raccogli_bandi.py --prova [--fonte NOME]`. Nel workflow dopo gli articoli.
+- Ogni bando: "Vai al bando" e scadenza in calendario (Google o .ics, riusa azioniEvento.js).
+
+## Info utili (menu nella navbar e nella barra in basso)
+- `MenuInfo.jsx` (+.css): voce "Info utili" (info-circle-fill) con tendina; elenco `VOCI_INFO`
+  (/meteo, /come-muoversi, /operatori). Varianti `navbar` (si apre sotto) e `barra` (5ª voce della
+  barra mobile, si apre verso l'alto). Testi `nav.info`, `nav.meteo(.desc)`, `nav.viaggi(.desc)`,
+  `nav.operatori(.desc)` in testi.js. Navbar 768-991px: nome nascosto e link più stretti, sennò
+  in tedesco gli interruttori uscivano dallo schermo.
+- `ScrollInCima.jsx` (in App.jsx): cambiando pagina si torna in cima, tranne col tasto Indietro (POP).
+- `CampoLocalita.jsx`: campo con suggerimenti dei comuni (LUOGHI) + GPS opzionale (comune più vicino, max 25 km).
+- Meteo (`Meteo.jsx` + .css, `src/data/meteo.js`): Open-Meteo (gratis, senza chiave, CC BY 4.0
+  da citare): previsioni per località (ora, mare, sole, 7 giorni; `meteo-luogo` in sessionStorage)
+  e "Vento e mare": 21 spiagge in `SPIAGGE` con `esposizione` (gradi verso cui guarda il mare),
+  vento orario di oggi/domani/dopodomani alle 10/13/16. `valutaSpiaggia`: vento da terra = mare
+  calmo, dal mare = onde; con onda alta e poco vento segnala l'"onda lunga"; avvisi per i
+  materassini (vento da terra forte) e per le correnti. Striscia dei 7 giorni: `contain: paint`,
+  senza Chrome allargava la pagina sui telefoni.
+- Come muoversi (`ComeMuoversi.jsx` + .css, `src/data/trasporti.js`): partenza/arrivo
+  (`viaggi-partenza`/`viaggi-arrivo`), distanza, link Google Maps (mezzi pubblici / auto) e
+  compagnie per zona: bus (`COMPAGNIE_BUS` per provincia, FlixBus oltre 80 km), treni, navi
+  e aerei per le isole (`isolaDi`). Siti verificati a mano. Più avanti: scraping degli orari.
+
 ## Scelte già discusse (non riproporre)
 - Lingue: IT (default), EN, FR, DE. `src/i18n/testi.js` (chiavi per lingua, ripiego sull'italiano)
   + `LinguaProvider`/`useLingua()` in `src/i18n/Lingua.jsx` (in main.jsx), scelta in localStorage
@@ -137,6 +175,10 @@ public/data/      articoli.json (GENERATO, escluso da git)
   `LogoApp.jsx` mette le due versioni; il CSS mostra quella schiarita in tema scuro e sopra l'hero.
   Logo al centro sopra i 1200px (5.5rem), accanto allo stemma 768-1199px,
   di nuovo al centro sotto i 768px.
+- Schermata di avvio (`#avvio` in index.html, tolta da main.jsx dopo ~1 s): logo + "SiciliaTurismo"
+  su crema #fff7ea, SOLO in display-mode standalone (app installata). Android 12+ di suo mostra
+  solo l'icona (niente nome, non si cambia dal manifest), iPhone uno schermo vuoto.
+- Home sotto i 768px: la scheda di benvenuto NON sale sul carosello (margine negativo solo da tablet in su).
 - Telefoni (sotto i 768px): `BarraMobile.jsx` (+.css) = barra fissa in basso con Home, Destinazioni,
   Eventi, Mappa (icone house-door, signpost-split, calendar-date, map); i link in alto si nascondono
   (`.navbar-link`). Il footer ha più spazio sotto per non finire dietro la barra.

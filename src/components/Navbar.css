@@ -207,3 +207,16 @@ body:has(.hero) .navbar-vetro.sopra-hero .nav-link:hover {
     font-size: 0.85rem;
   }
 }
+
+/* Tablet piccoli (768-991 px): con "Info utili" i link non ci stanno accanto al nome
+   (soprattutto in tedesco). Resta il logo, il nome sparisce e le voci si stringono. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .navbar-vetro .navbar-nome {
+    display: none;
+  }
+  .navbar-link .nav-link,
+  .menu-info-navbar .menu-info-pulsante {
+    padding-inline: 0.45rem;
+    font-size: 0.95rem;
+  }
+}

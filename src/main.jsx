@@ -24,3 +24,14 @@ createRoot(document.getElementById('root')).render(
     </LinguaProvider>
   </StrictMode>
 )
+
+// Schermata di avvio (index.html, solo app installata): resta almeno ~1 secondo dall'apertura,
+// così si legge il nome, poi sfuma e si toglie
+const avvio = document.getElementById('avvio')
+if (avvio) {
+  const attesa = Math.max(0, 1000 - performance.now())
+  setTimeout(() => {
+    avvio.classList.add('nascosto')
+    setTimeout(() => avvio.remove(), 500)
+  }, attesa)
+}

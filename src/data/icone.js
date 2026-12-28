@@ -31,6 +31,36 @@ import apple from 'bootstrap-icons/icons/apple.svg?raw'
 import scarica from 'bootstrap-icons/icons/download.svg?raw'
 import copiato from 'bootstrap-icons/icons/check2-circle.svg?raw'
 import indicazioni from 'bootstrap-icons/icons/sign-turn-right.svg?raw'
+// area operatori (bandi)
+import operatori from 'bootstrap-icons/icons/briefcase-fill.svg?raw'
+// menu "Info utili", meteo e trasporti
+import info from 'bootstrap-icons/icons/info-circle-fill.svg?raw'
+import meteo from 'bootstrap-icons/icons/cloud-sun-fill.svg?raw'
+import vento from 'bootstrap-icons/icons/wind.svg?raw'
+import freccia from 'bootstrap-icons/icons/arrow-up.svg?raw'
+import onde from 'bootstrap-icons/icons/water.svg?raw'
+import termometro from 'bootstrap-icons/icons/thermometer-half.svg?raw'
+import goccia from 'bootstrap-icons/icons/droplet-fill.svg?raw'
+import alba from 'bootstrap-icons/icons/sunrise.svg?raw'
+import tramonto from 'bootstrap-icons/icons/sunset.svg?raw'
+import salvagente from 'bootstrap-icons/icons/life-preserver.svg?raw'
+import bus from 'bootstrap-icons/icons/bus-front-fill.svg?raw'
+import treno from 'bootstrap-icons/icons/train-front-fill.svg?raw'
+import aereo from 'bootstrap-icons/icons/airplane-fill.svg?raw'
+import nave from 'bootstrap-icons/icons/tsunami.svg?raw'
+import auto from 'bootstrap-icons/icons/car-front-fill.svg?raw'
+import scambia from 'bootstrap-icons/icons/arrow-down-up.svg?raw'
+import percorso from 'bootstrap-icons/icons/signpost-2-fill.svg?raw'
+import posizione from 'bootstrap-icons/icons/crosshair.svg?raw'
+// condizioni del cielo (codici WMO di Open-Meteo, vedi meteo.js)
+import cieloSereno from 'bootstrap-icons/icons/sun-fill.svg?raw'
+import cieloNuvole from 'bootstrap-icons/icons/cloud-fill.svg?raw'
+import cieloNebbia from 'bootstrap-icons/icons/cloud-fog2-fill.svg?raw'
+import cieloPioggerella from 'bootstrap-icons/icons/cloud-drizzle-fill.svg?raw'
+import cieloPioggia from 'bootstrap-icons/icons/cloud-rain-fill.svg?raw'
+import cieloRovesci from 'bootstrap-icons/icons/cloud-rain-heavy-fill.svg?raw'
+import cieloNeve from 'bootstrap-icons/icons/snow.svg?raw'
+import cieloTemporale from 'bootstrap-icons/icons/cloud-lightning-rain-fill.svg?raw'
 // temi degli articoli (copertina di riserva quando manca la foto)
 import eventi from 'bootstrap-icons/icons/ticket-perforated-fill.svg?raw'
 import arte from 'bootstrap-icons/icons/bank.svg?raw'
@@ -48,7 +78,15 @@ export const ICONE = {
   calendario, luogo, puntina, indietro, avanti, esterno, chiudi, precedente, successivo,
   lingua, contrasto, sole, luna, spunta,
   casa, mete, calendarioPieno, mappa, filtri, email,
-  condividi, calendarioAggiungi, google, apple, scarica, copiato, indicazioni
+  condividi, calendarioAggiungi, google, apple, scarica, copiato, indicazioni, operatori,
+  info, meteo, vento, freccia, onde, termometro, goccia, alba, tramonto, salvagente,
+  bus, treno, aereo, nave, auto, scambia, percorso, posizione
+}
+
+export const ICONE_CIELO = {
+  sereno: cieloSereno, poco: meteo, nuvole: cieloNuvole, nebbia: cieloNebbia,
+  pioggerella: cieloPioggerella, pioggia: cieloPioggia, rovesci: cieloRovesci,
+  neve: cieloNeve, temporale: cieloTemporale
 }
 
 const ICONE_TEMI = {

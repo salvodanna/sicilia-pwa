@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Area operatori (Operatori.jsx, BandoCard.jsx): pubblico professionale, stile sobrio.
+   Colore guida: il blu mare dell'app al posto dell'arancione dei turisti.
+   ========================================================================== */
+.area-operatori {
+  --accento: var(--sicilia-mare, #0e7490);
+  --accento-chiaro: light-dark(#e0f2f7, rgb(14 116 144 / 0.18));
+  /* pulsanti, focus e badge "primary" di Bootstrap in blu mare (come in index.css per l'arancio) */
+  --bs-primary-base: #0e7490;
+  --bs-primary-bg: #0e7490;
+  --bs-primary-fg: light-dark(#0e7490, #67c6dc);
+  --bs-primary-fg-emphasis: light-dark(#164e63, #a5e4f2);
+  --bs-primary-bg-subtle: light-dark(#e0f2f7, #0c3b4a);
+  --bs-primary-bg-muted: light-dark(#bfe6ef, #10506a);
+  --bs-primary-border: light-dark(#7cc7d9, #1b7f9b);
+  --bs-primary-focus-ring: color-mix(in oklch, #0e7490 50%, var(--bs-bg-body));
+  --bs-primary-contrast: #fff;
+  padding-bottom: 3rem;
+}
+
+/* testata: fascia blu sotto la navbar flottante */
+.operatori-testata {
+  padding: calc(var(--altezza-navbar, 6.25rem) + 2.5rem) 0 2.5rem;
+  background:
+    radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.12), transparent 45%),
+    linear-gradient(135deg, #0b4f63, #0e7490 55%, #155e75);
+  color: #fff;
+}
+.operatori-occhiello {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.15);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.operatori-titolo {
+  max-width: 48rem;
+  margin: 0 0 0.75rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.operatori-intro {
+  max-width: 44rem;
+  margin: 0;
+  font-size: 1.05rem;
+  opacity: 0.9;
+}
+.operatori-numeri {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 52rem;
+  margin: 1.75rem 0 0;
+}
+.operatori-numeri div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.18);
+}
+.operatori-numeri dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.operatori-numeri dd {
+  margin: 0;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.operatori-intestazione {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.operatori-sezione {
+  margin: 0;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+/* etichette dei filtri nel colore dell'area */
+.area-operatori .filtro-etichetta {
+  color: var(--bs-primary-fg);
+}
+/* la ricerca è più larga degli altri filtri */
+.filtri .filtro-cerca {
+  flex: 1 1 16rem;
+}
+
+/* ---------- Scheda di un bando ---------- */
+.operatori-elenco {
+  display: grid;
+  gap: 1rem;
+}
+.bando {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: light-dark(#fff, rgb(255 255 255 / 0.04));
+  border: 1px solid light-dark(rgb(14 116 144 / 0.18), rgb(255 255 255 / 0.1));
+  box-shadow: 0 4px 14px rgb(15 40 50 / 0.06);
+}
+.bando-scadenza {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.1rem;
+  background: var(--accento-chiaro);
+  border-right: 1px solid light-dark(rgb(14 116 144 / 0.15), rgb(255 255 255 / 0.08));
+}
+.bando-stato {
+  align-self: flex-start;
+  margin-bottom: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: #15803d;
+}
+.bando-stato.stato-in-scadenza { background: #c2410c; }
+.bando-stato.stato-scaduto { background: #6b7280; }
+.bando-stato.stato-da-verificare { background: #64748b; }
+.bando-data {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.bando-ora,
+.bando-mancano {
+  font-size: 0.82rem;
+}
+.bando-in-scadenza .bando-mancano {
+  color: light-dark(#c2410c, #fb923c);
+  font-weight: 700;
+}
+.bando-nota {
+  font-size: 0.72rem;
+  font-style: italic;
+  opacity: 0.7;
+}
+.bando-scaduto {
+  opacity: 0.7;
+}
+
+.bando-corpo {
+  padding: 1.1rem 1.25rem;
+}
+.bando-settore.settore-turismo {
+  background: var(--accento);
+  color: #fff;
+}
+.bando-titolo {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.bando-titolo a {
+  color: inherit;
+  text-decoration: none;
+}
+.bando-titolo a:hover {
+  color: var(--accento);
+  text-decoration: underline;
+}
+.bando-ente {
+  margin: 0 0 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: light-dark(#0e7490, #67c6dc);
+}
+.bando-dotazione {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+}
+.bando-desc {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+.bando-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bando-azioni .btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+}
+.bando-fonte {
+  margin-left: auto;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+
+/* ---------- Strumenti digitali ---------- */
+.operatori-strumenti {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.strumento {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  border-radius: 1rem;
+  background: light-dark(#fff, rgb(255 255 255 / 0.04));
+  border: 1px solid light-dark(rgb(14 116 144 / 0.18), rgb(255 255 255 / 0.1));
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.strumento:hover,
+.strumento:focus-visible {
+  border-color: var(--accento);
+  transform: translateY(-2px);
+}
+.strumento-categoria {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: light-dark(#0e7490, #67c6dc);
+}
+.strumento-titolo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.strumento-titolo .bi-icona {
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+.strumento-desc {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.strumento-accesso {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.operatori-fonti {
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+  border: 1px dashed light-dark(rgb(14 116 144 / 0.3), rgb(255 255 255 / 0.15));
+}
+.operatori-fonti ul {
+  padding-left: 1.2rem;
+}
+
+/* ---------- Telefoni ---------- */
+@media (max-width: 767.98px) {
+  .operatori-testata {
+    padding-top: calc(5.25rem + 0.75rem);
+  }
+  .operatori-numeri {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bando {
+    grid-template-columns: 1fr;
+  }
+  .bando-scadenza {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    border-right: 0;
+    border-bottom: 1px solid light-dark(rgb(14 116 144 / 0.15), rgb(255 255 255 / 0.08));
+  }
+  .bando-stato {
+    margin-bottom: 0;
+  }
+  .bando-fonte {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* link delle fonti nel colore dell'area */
+.operatori-fonti a {
+  color: var(--bs-primary-fg);
+}

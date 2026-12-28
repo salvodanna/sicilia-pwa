@@ -1,0 +1,104 @@
+/* Menu "Info utili" (MenuInfo.jsx) */
+.menu-info {
+  position: relative;
+}
+.menu-info-pulsante {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+/* nella navbar ha lo stesso aspetto dei link (Navbar.css: .navbar-link .nav-link) */
+.menu-info-navbar .menu-info-pulsante .bi-icona {
+  opacity: 0.75;
+}
+.menu-info-navbar .menu-info-pulsante.active .bi-icona,
+.menu-info-navbar .menu-info-pulsante:hover .bi-icona {
+  opacity: 1;
+}
+.menu-info-navbar .menu-info-pulsante.active .bi-icona {
+  color: var(--bs-primary-fg, var(--sicilia-arancio));
+}
+.sopra-hero .menu-info-navbar .menu-info-pulsante.active .bi-icona {
+  color: #fff;
+}
+@media (max-width: 1199.98px) {
+  .menu-info-navbar .menu-info-pulsante .bi-icona {
+    display: none;
+  }
+}
+
+.menu-info-elenco {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 1200;
+  width: 19rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  border-radius: 1rem;
+  background: light-dark(#fff, #262019);
+  color: light-dark(#222, #f3efe9);
+  border: 1px solid light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.2);
+}
+.menu-info-elenco a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.7rem;
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+}
+.menu-info-elenco a:hover,
+.menu-info-elenco a:focus-visible,
+.menu-info-elenco a.attiva {
+  background: light-dark(rgb(194 65 12 / 0.07), rgb(255 255 255 / 0.07));
+  outline: none;
+}
+.menu-info-icona {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--sicilia-arancio);
+  color: #fff;
+}
+.menu-info-elenco li:nth-child(1) .menu-info-icona { background: #0284c7; }
+.menu-info-elenco li:nth-child(2) .menu-info-icona { background: #b45309; }
+.menu-info-elenco li:nth-child(3) .menu-info-icona { background: var(--sicilia-mare, #0e7490); }
+.menu-info-titolo {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.menu-info-desc {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.7;
+  line-height: 1.3;
+}
+
+/* barra in basso dei telefoni: il menu si apre SOPRA la barra, allineato a destra */
+.menu-info-barra {
+  display: flex;
+}
+.menu-info-barra .menu-info-pulsante {
+  width: 100%;
+  padding: 0;
+}
+.menu-info-barra .menu-info-elenco {
+  top: auto;
+  bottom: calc(100% + 0.9rem);
+  right: -0.25rem;
+  width: min(19rem, calc(100vw - 1.5rem));
+}

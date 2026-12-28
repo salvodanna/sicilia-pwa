@@ -1,0 +1,352 @@
+/* Meteo e vento (Meteo.jsx) e campo località condiviso (CampoLocalita.jsx) */
+
+/* ---------- Testate delle pagine "Info utili" (anche ComeMuoversi) ---------- */
+.meteo-testata {
+  padding: calc(var(--altezza-navbar, 6.25rem) + 2.5rem) 0 2.25rem;
+  background:
+    radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.35), transparent 45%),
+    linear-gradient(135deg, #0369a1, #0284c7 50%, #38bdf8);
+  color: #fff;
+}
+.viaggi-testata.meteo-testata {
+  background:
+    radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.25), transparent 45%),
+    linear-gradient(135deg, #7c2d12, #b45309 55%, #d97706);
+}
+.meteo-occhiello {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.meteo-titolo {
+  margin: 0 0 0.6rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.meteo-intro {
+  max-width: 42rem;
+  margin: 0;
+  font-size: 1.05rem;
+  opacity: 0.92;
+}
+.meteo-sezione-titolo {
+  margin: 0 0 0.75rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+/* ---------- Campo località ---------- */
+.campo-localita {
+  max-width: 34rem;
+}
+.campo-localita .filtro-etichetta {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.campo-localita-riga {
+  display: flex;
+  gap: 0.5rem;
+}
+.campo-localita-riga .form-control {
+  --bs-control-border-radius: 999px;
+  flex: 1;
+  min-width: 0;
+}
+.campo-localita-riga .btn-solid,
+.campo-localita-riga .btn-outline {
+  border-radius: 999px;
+}
+.campo-localita-gps {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  padding: 0;
+}
+.campo-localita-messaggio {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: light-dark(#b45309, #fbbf24);
+}
+.meteo-cerca {
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- Scheda previsioni ---------- */
+.meteo-scheda {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.05));
+  border: 1px solid light-dark(rgb(2 132 199 / 0.18), rgb(255 255 255 / 0.1));
+  box-shadow: 0 10px 30px rgb(10 40 70 / 0.08);
+  transition: opacity 0.2s;
+}
+.meteo-scheda.in-aggiornamento {
+  opacity: 0.6;
+}
+.meteo-adesso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, light-dark(#e0f2fe, rgb(2 132 199 / 0.2)), transparent 70%);
+}
+.meteo-adesso-cielo {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.meteo-icona-grande svg {
+  width: 4.5rem;
+  height: 4.5rem;
+  color: #f59e0b;
+}
+.meteo-adesso-cielo p {
+  margin: 0;
+}
+.meteo-luogo {
+  font-weight: 700;
+}
+.meteo-luogo span {
+  font-weight: 400;
+  opacity: 0.65;
+}
+.meteo-temperatura {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 3.6rem;
+  line-height: 1;
+}
+.meteo-dettagli {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+.meteo-dettagli dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: light-dark(#0369a1, #7dd3fc);
+}
+.meteo-dettagli dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+}
+.meteo-dettagli small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.freccia-vento {
+  display: inline-grid;
+  place-items: center;
+  margin-right: 0.3rem;
+  color: light-dark(#0369a1, #7dd3fc);
+  vertical-align: -0.1em;
+}
+
+/* 7 giorni */
+.meteo-giorni {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  /* senza questo Chrome conta i giorni nascosti nella larghezza della pagina (si sposta di lato sui telefoni) */
+  contain: paint;
+  border-top: 1px solid light-dark(rgb(2 132 199 / 0.12), rgb(255 255 255 / 0.08));
+}
+.meteo-giorni li {
+  flex: 1 0 6.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.meteo-giorni li + li {
+  border-left: 1px solid light-dark(rgb(2 132 199 / 0.1), rgb(255 255 255 / 0.06));
+}
+.meteo-giorno-nome {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.meteo-giorno-icona svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  color: #f59e0b;
+}
+.meteo-giorno-temp strong {
+  font-size: 1.05rem;
+}
+.meteo-giorno-pioggia,
+.meteo-giorno-mare {
+  color: light-dark(#0369a1, #7dd3fc);
+}
+
+/* ---------- Vento e balneazione ---------- */
+.meteo-scelte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.meteo-prevalente {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  background: light-dark(#e0f2fe, rgb(2 132 199 / 0.15));
+}
+.meteo-prevalente-rosa {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: light-dark(#fff, rgb(0 0 0 / 0.25));
+  font-size: 1.4rem;
+}
+.meteo-prevalente-rosa .freccia-vento {
+  margin: 0;
+}
+.meteo-vento-griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.meteo-mappa {
+  position: sticky;
+  top: calc(var(--altezza-navbar, 6.25rem) + 1rem);
+  height: 30rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--bs-border-color, #ddd);
+}
+.meteo-legenda {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 500;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  list-style: none;
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 0.9);
+  color: #222;
+  font-size: 0.75rem;
+}
+.meteo-legenda span {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  vertical-align: -0.05em;
+}
+.meteo-spiagge {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spiaggia {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.9rem;
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.05));
+  border: 1px solid light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
+}
+.spiaggia-livello {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.spiaggia-testo p {
+  margin: 0;
+}
+.spiaggia-nome {
+  font-weight: 700;
+}
+.spiaggia-nome span {
+  margin-left: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.6;
+}
+.spiaggia-motivo {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.spiaggia-avviso {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.25rem !important;
+  font-size: 0.78rem;
+  color: light-dark(#b45309, #fbbf24);
+}
+.spiaggia-dati {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* ---------- Tablet e telefoni ---------- */
+@media (max-width: 991.98px) {
+  .meteo-adesso,
+  .meteo-vento-griglia {
+    grid-template-columns: 1fr;
+  }
+  .meteo-mappa {
+    position: relative;
+    top: 0;
+    height: 22rem;
+  }
+}
+@media (max-width: 767.98px) {
+  .meteo-testata {
+    padding-top: calc(5.25rem + 0.75rem);
+  }
+  .spiaggia {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .spiaggia-livello {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

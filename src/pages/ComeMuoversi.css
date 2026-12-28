@@ -1,0 +1,192 @@
+/* Come muoversi (ComeMuoversi.jsx). Testata e campo località in Meteo.css */
+.viaggi-scelta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.05));
+  border: 1px solid light-dark(rgb(180 83 9 / 0.18), rgb(255 255 255 / 0.1));
+  box-shadow: 0 10px 30px rgb(60 30 10 / 0.07);
+}
+.viaggi-scelta .campo-localita {
+  max-width: none;
+}
+.viaggi-scambia {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.05rem;
+  border-radius: 50%;
+  border: 1px solid light-dark(rgb(180 83 9 / 0.3), rgb(255 255 255 / 0.2));
+  background: light-dark(#fff, rgb(255 255 255 / 0.06));
+  color: #b45309;
+  cursor: pointer;
+  transform: rotate(90deg);
+}
+.viaggi-scambia:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.viaggi-vuoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  opacity: 0.7;
+}
+.viaggi-vuoto .bi-icona svg {
+  width: 3rem;
+  height: 3rem;
+  color: #b45309;
+}
+
+.viaggi-risultato {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.viaggi-sintesi,
+.viaggi-avvertenza {
+  grid-column: 1 / -1;
+}
+.viaggi-sintesi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1.25rem;
+  background: light-dark(#fff7ed, rgb(180 83 9 / 0.15));
+}
+.viaggi-tratta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.viaggi-tratta .bi-icona {
+  font-size: 1.1rem;
+  color: #b45309;
+}
+.viaggi-mappe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.viaggi-mappe a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+}
+.viaggi-nota-google {
+  width: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.viaggi-mezzo {
+  padding: 1.25rem 1.5rem;
+  border-radius: 1.25rem;
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.05));
+  border: 1px solid light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
+}
+.viaggi-mezzo-nave {
+  grid-column: 1 / -1;
+  border-color: light-dark(rgb(2 132 199 / 0.3), rgb(56 189 248 / 0.3));
+}
+.viaggi-mezzo h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+.viaggi-mezzo h2 .bi-icona {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: #b45309;
+  color: #fff;
+  font-size: 1rem;
+}
+.viaggi-mezzo-nave h2 .bi-icona {
+  background: #0284c7;
+}
+.viaggi-isola {
+  margin: 0 0 0.5rem;
+}
+.compagnie {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compagnia {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.06));
+}
+.compagnia:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.compagnia-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.compagnia-nome .bi-icona {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+.compagnia-etichetta {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: light-dark(#fef3c7, rgb(251 191 36 / 0.15));
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.compagnia-nota {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  opacity: 0.8;
+}
+.viaggi-avvertenza {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 767.98px) {
+  .viaggi-scelta {
+    grid-template-columns: 1fr;
+  }
+  .viaggi-scambia {
+    justify-self: center;
+    transform: none;
+  }
+  .viaggi-risultato {
+    grid-template-columns: 1fr;
+  }
+}

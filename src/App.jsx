@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react'
-import { HashRouter, Routes, Route } from 'react-router'
+import { HashRouter, Routes, Route, Link } from 'react-router'
 import { useOnline } from './hooks/useOnline.js'
 import { useLingua } from './i18n/Lingua.jsx'
 import Navbar from './components/Navbar.jsx'
+import ScrollInCima from './components/ScrollInCima.jsx'
 import BarraMobile from './components/BarraMobile.jsx'
 import logoRegione from './assets/hero/logo-regione.png'
 import Icona from './components/Icona.jsx'
@@ -16,6 +17,9 @@ import Destinazioni from './pages/Destinazioni.jsx'
 const Mappa = lazy(() => import('./pages/Mappa.jsx'))
 const Articolo = lazy(() => import('./pages/Articolo.jsx'))
 const Destinazione = lazy(() => import('./pages/Destinazione.jsx'))
+const Operatori = lazy(() => import('./pages/Operatori.jsx'))
+const Meteo = lazy(() => import('./pages/Meteo.jsx'))
+const ComeMuoversi = lazy(() => import('./pages/ComeMuoversi.jsx'))
 
 export default function App() {
   const online = useOnline()
@@ -23,6 +27,7 @@ export default function App() {
 
   return (
     <HashRouter>
+      <ScrollInCima />
       {!online && (
         <div className="offline-banner alert theme-warning rounded-0 mb-0 text-center py-2">
           Sei offline: stai vedendo i contenuti salvati sul dispositivo.
@@ -39,6 +44,9 @@ export default function App() {
         <Route path="/eventi" element={<Eventi />} />
         <Route path="/mappa" element={<Mappa />} />
         <Route path="/articolo/:id" element={<Articolo />} />
+        <Route path="/operatori" element={<Operatori />} />
+        <Route path="/meteo" element={<Meteo />} />
+        <Route path="/come-muoversi" element={<ComeMuoversi />} />
       </Routes>
       </Suspense>
 
@@ -46,6 +54,7 @@ export default function App() {
         <div className="container">
           {/* intestazione come una carta intestata: stemma, ente, assessorato e indirizzo
               (indirizzo dal sito regione.sicilia.it, verificato il 2026-12-28) */}
+          <div className="footer-alto">
           <address className="footer-intestazione">
             <img src={logoRegione} alt="" width="52" height="64" />
             <div>
@@ -57,6 +66,17 @@ export default function App() {
               </a>
             </div>
           </address>
+
+          {/* Area operatori: bandi e strumenti per le imprese turistiche */}
+          <Link to="/operatori" className="footer-operatori">
+            <Icona svg={ICONE.operatori} />
+            <span>
+              <strong>Sei un operatore turistico?</strong>
+              <span>Bandi, contributi e strumenti per la tua attività</span>
+            </span>
+            <Icona svg={ICONE.avanti} />
+          </Link>
+          </div>
 
           <div className="footer-crediti">
             <span className="footer-nome">SiciliaTurismo · PWA</span>

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router'
 import Icona from './Icona.jsx'
 import { ICONE } from '../data/icone.js'
 import { useLingua } from '../i18n/Lingua.jsx'
+import MenuInfo from './MenuInfo.jsx'
 import './BarraMobile.css'
 
 // Le pagine principali con la loro icona: le usano sia la navbar (computer) sia la barra in basso
@@ -25,6 +26,7 @@ export default function BarraMobile() {
           <span>{t(v.testo)}</span>
         </NavLink>
       ))}
+      <MenuInfo variante="barra" />
     </nav>
   )
 }

@@ -18,8 +18,47 @@
         )
       } catch (e) {}
     </script>
+    <!-- Schermata di avvio dell'app INSTALLATA (display-mode: standalone): logo e nome
+         sullo stesso crema della schermata di sistema (background_color del manifest).
+         Android 12+ mostra da solo solo l'icona, iPhone uno schermo vuoto: il nome si aggiunge qui.
+         La toglie src/main.jsx quando l'app è pronta. Nel browser normale non si vede. -->
+    <style>
+      #avvio {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.1rem;
+        background: #fff7ea;
+        color: #9a3412;
+        transition: opacity 0.45s ease;
+      }
+      #avvio img {
+        width: 9.5rem;
+        height: 9.5rem;
+      }
+      #avvio p {
+        margin: 0;
+        font: 400 2.1rem/1 'DM Serif Display', Georgia, serif;
+        letter-spacing: 0.01em;
+      }
+      #avvio.nascosto {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (display-mode: standalone), (display-mode: fullscreen) {
+        #avvio { display: flex; }
+      }
+    </style>
   </head>
   <body>
+    <div id="avvio" aria-hidden="true">
+      <img src="/src/assets/logo/logo-navbar.png" alt="" width="256" height="256" />
+      <p>SiciliaTurismo</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

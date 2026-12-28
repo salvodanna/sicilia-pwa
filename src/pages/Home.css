@@ -435,6 +435,16 @@
   }
 }
 
+/* ---------- Telefoni e tablet piccoli: la scheda di benvenuto NON sale sulla foto ---------- */
+@media (max-width: 767.98px) {
+  .hero {
+    padding-bottom: 0;
+  }
+  .home-benvenuto-contenitore {
+    margin-top: 1.5rem;
+  }
+}
+
 /* ---------- Telefoni ---------- */
 @media (max-width: 575.98px) {
   .home-sezione {

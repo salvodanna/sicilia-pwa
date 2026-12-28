@@ -5,6 +5,7 @@ import SwitchLingua from './SwitchLingua.jsx'
 import LogoApp from './LogoApp.jsx'
 import Icona from './Icona.jsx'
 import { VOCI_MENU } from './BarraMobile.jsx'
+import MenuInfo from './MenuInfo.jsx'
 import { useLingua } from '../i18n/Lingua.jsx'
 import './Navbar.css'
 
@@ -56,6 +57,9 @@ export default function Navbar() {
                 </NavLink>
               </li>
             ))}
+            <li className="nav-item">
+              <MenuInfo variante="navbar" />
+            </li>
           </ul>
 
           <SwitchLingua />

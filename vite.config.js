@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
         runtimeCaching: [
           {
             // ...ma si leggono prima dalla rete e, se manca la connessione, dall'ultima copia salvata
-            urlPattern: ({ url }) => url.pathname.endsWith('/data/articoli.json'),
+            urlPattern: ({ url }) => /\/data\/(articoli|bandi)\.json$/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'notizie',
