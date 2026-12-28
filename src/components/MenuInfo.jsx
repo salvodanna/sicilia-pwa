@@ -9,6 +9,7 @@ import './MenuInfo.css'
 export const VOCI_INFO = [
   { to: '/meteo', icona: ICONE.meteo, testo: 'nav.meteo', desc: 'nav.meteo.desc' },
   { to: '/come-muoversi', icona: ICONE.bus, testo: 'nav.viaggi', desc: 'nav.viaggi.desc' },
+  { to: '/salute', icona: ICONE.salute, testo: 'nav.salute', desc: 'nav.salute.desc' },
   { to: '/operatori', icona: ICONE.operatori, testo: 'nav.operatori', desc: 'nav.operatori.desc' }
 ]
 

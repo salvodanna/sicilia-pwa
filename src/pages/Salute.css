@@ -1,0 +1,266 @@
+/* Salute ed emergenze (Salute.jsx). Testata e titoli in Meteo.css */
+.pagina-salute {
+  --salute-rosso: #dc2626;
+  --salute-rosso-scuro: #b91c1c;
+}
+.salute-testata.meteo-testata {
+  background:
+    radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.22), transparent 45%),
+    linear-gradient(135deg, #7f1d1d, #b91c1c 55%, #ef4444);
+}
+.salute-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+/* Schede */
+.salute-scheda {
+  padding: 1.25rem 1.35rem;
+  border-radius: 1.25rem;
+  background: light-dark(rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.05));
+  border: 1px solid light-dark(rgb(185 28 28 / 0.15), rgb(255 255 255 / 0.1));
+  box-shadow: 0 10px 30px rgb(60 10 10 / 0.06);
+}
+.salute-scheda-titolo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.salute-scheda-titolo .bi-icona {
+  color: var(--salute-rosso);
+}
+.salute-scheda-estate .salute-scheda-titolo .bi-icona {
+  color: #d97706;
+}
+.salute-testo {
+  margin: 0 0 0.6rem;
+  line-height: 1.55;
+}
+.salute-elenco {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+  line-height: 1.55;
+}
+.salute-elenco li + li {
+  margin-top: 0.4rem;
+}
+.salute-due {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.salute-sezione {
+  margin-top: 3rem;
+}
+.salute-intro {
+  max-width: 48rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.05rem;
+}
+.salute-sottotitolo {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* 112 */
+.salute-112 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, var(--salute-rosso-scuro), var(--salute-rosso));
+  color: #fff;
+  box-shadow: 0 14px 34px rgb(185 28 28 / 0.28);
+}
+.salute-112 p {
+  margin: 0;
+}
+.salute-112-titolo {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.salute-112-numero {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 4rem;
+  line-height: 1;
+}
+.salute-112 .salute-112-testo {
+  max-width: 44rem;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
+.salute-chiama {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--salute-rosso);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.salute-chiama:hover {
+  background: var(--salute-rosso-scuro);
+  color: #fff;
+}
+.salute-chiama-grande {
+  flex-shrink: 0;
+  padding: 0.9rem 1.6rem;
+  font-size: 1.15rem;
+  background: #fff;
+  color: var(--salute-rosso-scuro);
+}
+.salute-chiama-grande:hover {
+  background: #fee2e2;
+  color: var(--salute-rosso-scuro);
+}
+
+.salute-numeri {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.salute-numeri .salute-scheda {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.salute-numeri .salute-testo {
+  flex: 1;
+}
+.salute-numero-titolo {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--salute-rosso);
+}
+.salute-numero {
+  margin: 0.1rem 0 0.4rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+
+/* ASP */
+.salute-asp {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.salute-asp-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+  height: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.9rem;
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.05));
+  border: 1px solid light-dark(rgb(185 28 28 / 0.15), rgb(255 255 255 / 0.1));
+  color: inherit;
+  text-decoration: none;
+}
+.salute-asp-link:hover {
+  border-color: var(--salute-rosso);
+}
+.salute-asp-provincia {
+  font-weight: 700;
+}
+.salute-asp-nome {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+.salute-asp-link .bi-icona {
+  margin-left: auto;
+  color: var(--salute-rosso);
+}
+
+/* Farmacie online */
+.salute-link {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.salute-link li + li {
+  margin-top: 0.6rem;
+}
+.salute-link-nome {
+  font-weight: 700;
+  color: var(--salute-rosso);
+  text-decoration: none;
+}
+.salute-link .salute-testo {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+}
+.salute-mappa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.salute-serve-rete {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.75rem;
+  background: light-dark(#fef3c7, rgb(245 158 11 / 0.15));
+  font-size: 0.9rem;
+}
+
+.salute-avvertenza {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 2.5rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.salute-avvertenza .bi-icona {
+  margin-top: 0.2rem;
+  color: #d97706;
+}
+
+@media (max-width: 767.98px) {
+  .salute-112 {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.35rem;
+  }
+  .salute-chiama-grande {
+    justify-content: center;
+  }
+  .salute-due,
+  .salute-numeri {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

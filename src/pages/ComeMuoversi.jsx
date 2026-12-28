@@ -1,18 +1,25 @@
 import CampoLocalita from '../components/CampoLocalita.jsx'
 import Icona from '../components/Icona.jsx'
 import { ICONE } from '../data/icone.js'
-import { distanzaKm } from '../data/luoghi.js'
+import { distanzaKm, LUOGHI } from '../data/luoghi.js'
 import { useStatoSessione } from '../hooks/useStatoSessione.js'
 import {
-  COMPAGNIE_BUS, TRENI, NAVI, AEROPORTI, isolaDi, compagniePer, stimaStrada, testoDurata, linkPercorso
+  COMPAGNIE_BUS, TRENI, NAVI, AEROPORTI, isolaDi, compagniePer, stimaStrada, testoDurata, linkPercorso, linkOrari, PORTI_AEROPORTI
 } from '../data/trasporti.js'
 import './Meteo.css'
 import './ComeMuoversi.css'
 
 const formatoKm = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 })
 
+// Comuni e località + porti e aeroporti, in ordine alfabetico
+const LUOGHI_VIAGGIO = [...LUOGHI, ...PORTI_AEROPORTI].sort((a, b) => a.nome.localeCompare(b.nome, 'it'))
+// I dati aggiornati di un porto o aeroporto (quelli salvati nella sessione potrebbero essere vecchi)
+const scaloDi = (luogo) => PORTI_AEROPORTI.find((s) => s.nome === luogo?.nome) ?? null
+
 // Una compagnia: nome con link al sito, descrizione e, se serve, un'etichetta
-function Compagnia({ c, etichetta }) {
+// e i link agli orari (pagine delle località scelte, poi la pagina generale)
+function Compagnia({ c, etichetta, partenza, arrivo }) {
+  const orari = linkOrari(c, partenza, arrivo)
   return (
     <li className="compagnia">
       <a href={c.url} target="_blank" rel="noopener noreferrer" className="compagnia-nome">
@@ -20,6 +27,17 @@ function Compagnia({ c, etichetta }) {
       </a>
       {etichetta && <span className="compagnia-etichetta">{etichetta}</span>}
       <p className="compagnia-nota">{c.nota}</p>
+      {orari.length > 0 && (
+        <ul className="compagnia-orari">
+          {orari.map((o) => (
+            <li key={o.url}>
+              <a href={o.url} target="_blank" rel="noopener noreferrer" className="compagnia-orario">
+                <Icona svg={ICONE.orologio} /> {o.testo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </li>
   )
 }
@@ -51,7 +69,7 @@ export default function ComeMuoversi() {
 
       <div className="container py-6">
         <section className="viaggi-scelta" aria-label="Partenza e arrivo">
-          <CampoLocalita etichetta="Partenza" valore={partenza} onScegli={setPartenza} gps segnaposto="es. Palermo" />
+          <CampoLocalita etichetta="Partenza" valore={partenza} onScegli={setPartenza} gps segnaposto="es. Aeroporto di Catania" luoghi={LUOGHI_VIAGGIO} />
           <button
             type="button"
             className="viaggi-scambia"
@@ -62,7 +80,7 @@ export default function ComeMuoversi() {
           >
             <Icona svg={ICONE.scambia} />
           </button>
-          <CampoLocalita etichetta="Arrivo" valore={arrivo} onScegli={setArrivo} segnaposto="es. Taormina" />
+          <CampoLocalita etichetta="Arrivo" valore={arrivo} onScegli={setArrivo} segnaposto="es. Taormina" luoghi={LUOGHI_VIAGGIO} />
         </section>
 
         {partenza && arrivo ? (
@@ -85,7 +103,10 @@ function Risultato({ partenza, arrivo }) {
   const isolaP = isolaDi(partenza)
   const isolaA = isolaDi(arrivo)
   const stessaIsola = isolaP && isolaA && isolaP.nome === isolaA.nome
-  const conNave = (isolaP || isolaA) && !stessaIsola
+  const versoIsola = (isolaP || isolaA) && !stessaIsola
+  const scali = [scaloDi(partenza), scaloDi(arrivo)].filter(Boolean)
+  const conPorto = scali.some((x) => x.tipo === 'porto')
+  const conNave = versoIsola || conPorto
   const strada = stimaStrada(km)
   const bus = compagniePer(COMPAGNIE_BUS.filter((c) => !c.lunga || km > 80), partenza, arrivo)
   const treni = compagniePer(TRENI, partenza, arrivo)
@@ -101,7 +122,7 @@ function Risultato({ partenza, arrivo }) {
           </p>
           <p className="mb-0 fg-secondary">
             Circa {formatoKm.format(km)} km in linea d'aria
-            {!conNave && km > 3 && <> · su strada circa {formatoKm.format(strada.km)} km, {testoDurata(strada.minuti)} in auto (stima)</>}
+            {!versoIsola && km > 3 && <> · su strada circa {formatoKm.format(strada.km)} km, {testoDurata(strada.minuti)} in auto (stima)</>}
           </p>
         </div>
         <div className="viaggi-mappe">
@@ -118,6 +139,21 @@ function Risultato({ partenza, arrivo }) {
         </p>
       </section>
 
+      {scali.filter((x) => x.tipo === 'aeroporto').map((x) => (
+        <section key={x.nome} className="viaggi-mezzo viaggi-mezzo-scalo">
+          <h2><Icona svg={ICONE.aereo} /> {x.nome}</h2>
+          <p className="viaggi-isola">
+            Voli, servizi e come arrivare:{' '}
+            <a href={x.sito} target="_blank" rel="noopener noreferrer">sito dell'aeroporto <Icona svg={ICONE.esterno} /></a>
+          </p>
+          {x.navette && (
+            <ul className="compagnie">
+              {x.navette.map((c) => <Compagnia key={c.nome} c={c} partenza={partenza} arrivo={arrivo} />)}
+            </ul>
+          )}
+        </section>
+      ))}
+
       {conNave && (
         <section className="viaggi-mezzo viaggi-mezzo-nave">
           <h2><Icona svg={ICONE.nave} /> Nave e aliscafo</h2>
@@ -127,8 +163,13 @@ function Risultato({ partenza, arrivo }) {
               {i.volo && <> In alternativa, {i.volo}.</>}
             </p>
           ))}
+          {!versoIsola && (
+            <p className="viaggi-isola">
+              Dal porto partono traghetti e aliscafi: destinazioni e orari sui siti delle compagnie.
+            </p>
+          )}
           <ul className="compagnie">
-            {NAVI.map((c) => <Compagnia key={c.nome} c={c} />)}
+            {NAVI.map((c) => <Compagnia key={c.nome} c={c} partenza={partenza} arrivo={arrivo} />)}
           </ul>
         </section>
       )}
@@ -149,6 +190,8 @@ function Risultato({ partenza, arrivo }) {
           <ul className="compagnie">
             {bus.entrambe.map((c) => (
               <Compagnia
+                partenza={partenza}
+                arrivo={arrivo}
                 key={c.nome}
                 c={c}
                 etichetta={partenza.provincia === arrivo.provincia ? `Provincia di ${partenza.provincia}` : 'Collega le due province'}
@@ -156,6 +199,8 @@ function Risultato({ partenza, arrivo }) {
             ))}
             {bus.una.map((c) => (
               <Compagnia
+                partenza={partenza}
+                arrivo={arrivo}
                 key={c.nome}
                 c={c}
                 etichetta={`Solo provincia di ${c.province.includes(partenza.provincia) ? partenza.provincia : arrivo.provincia}`}
@@ -174,7 +219,7 @@ function Risultato({ partenza, arrivo }) {
         <section className="viaggi-mezzo">
           <h2><Icona svg={ICONE.treno} /> Treno</h2>
           <ul className="compagnie">
-            {[...treni.entrambe, ...treni.una].map((c) => <Compagnia key={c.nome} c={c} />)}
+            {[...treni.entrambe, ...treni.una].map((c) => <Compagnia key={c.nome} c={c} partenza={partenza} arrivo={arrivo} />)}
           </ul>
         </section>
       )}

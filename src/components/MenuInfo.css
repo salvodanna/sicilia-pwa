@@ -75,7 +75,8 @@
 }
 .menu-info-elenco li:nth-child(1) .menu-info-icona { background: #0284c7; }
 .menu-info-elenco li:nth-child(2) .menu-info-icona { background: #b45309; }
-.menu-info-elenco li:nth-child(3) .menu-info-icona { background: var(--sicilia-mare, #0e7490); }
+.menu-info-elenco li:nth-child(3) .menu-info-icona { background: #dc2626; }
+.menu-info-elenco li:nth-child(4) .menu-info-icona { background: var(--sicilia-mare, #0e7490); }
 .menu-info-titolo {
   display: block;
   font-weight: 700;

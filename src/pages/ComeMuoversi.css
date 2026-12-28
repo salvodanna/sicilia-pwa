@@ -129,6 +129,14 @@
 .viaggi-mezzo-nave h2 .bi-icona {
   background: #0284c7;
 }
+/* Aeroporto scelto come partenza o arrivo */
+.viaggi-mezzo-scalo {
+  grid-column: 1 / -1;
+  border-color: light-dark(rgb(124 58 237 / 0.25), rgb(167 139 250 / 0.3));
+}
+.viaggi-mezzo-scalo h2 .bi-icona {
+  background: #7c3aed;
+}
 .viaggi-isola {
   margin: 0 0 0.5rem;
 }
@@ -189,4 +197,30 @@
   .viaggi-risultato {
     grid-template-columns: 1fr;
   }
+}
+
+/* Link agli orari di una compagnia */
+.compagnia-orari {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.compagnia-orario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid light-dark(rgb(180 83 9 / 0.35), rgb(255 255 255 / 0.2));
+  background: light-dark(#fff7ed, rgb(255 255 255 / 0.05));
+  color: light-dark(#9a3412, #fdba74);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.compagnia-orario:hover {
+  background: light-dark(#ffedd5, rgb(255 255 255 / 0.1));
 }

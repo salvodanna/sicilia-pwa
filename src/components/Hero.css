@@ -3,13 +3,17 @@
   position: relative;
   overflow: hidden;
   color: #fff;
-  min-height: 32rem;
+  min-height: clamp(32rem, 78vh, 46rem);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   background-color: #1c1917; /* visibile mentre le immagini si caricano */
+  isolation: isolate;
 }
 
-/* Le immagini riempiono tutto l'hero, una sopra l'altra */
+/* Le immagini riempiono tutto l'hero, una sopra l'altra.
+   Cambio foto: dissolvenza incrociata lenta. La nuova foto arriva leggermente sfocata e
+   più scura e si mette a fuoco mentre compare; quella vecchia sfuma più adagio, così
+   tra le due non si vede mai il fondo. Nessuno zoom: la foto resta ferma. */
 .hero-img {
   position: absolute;
   inset: 0;
@@ -17,80 +21,279 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 1.2s ease-in-out;
+  filter: blur(10px) brightness(0.8);
+  transition:
+    opacity 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.15s,
+    filter 1.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .hero-img.attiva {
+  z-index: 1;
   opacity: 1;
+  filter: none;
+  transition:
+    opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Velo scuro sopra le foto: più forte a sinistra, dove c'è il testo */
+/* Velo scuro sopra le foto: più forte a sinistra e in basso, dove c'è il testo */
 .hero-velo {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.25));
+  z-index: 2;
+  background:
+    linear-gradient(0deg, rgb(12 10 9 / 0.85) 0%, rgb(12 10 9 / 0.35) 38%, transparent 65%),
+    linear-gradient(90deg, rgb(12 10 9 / 0.6), rgb(12 10 9 / 0.1) 70%);
 }
 
 /* Il testo sta sopra immagini e velo */
 .hero-contenuto {
   position: relative;
+  z-index: 3;
   width: 100%;
-}
-.hero h1,
-.hero p {
-  font-family: 'Playfair Display Variable', Georgia, serif;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.4);
-}
-
-/* Pallini del carosello */
-.hero-punti {
-  display: flex;
-  gap: 0.5rem;
-}
-.hero-punti button {
-  width: 0.75rem;
-  height: 0.75rem;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 0.2s, transform 0.2s;
-}
-.hero-punti button.attivo {
-  background: #fff;
-  transform: scale(1.2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-img {
-    transition: none;
-  }
+  padding-top: calc(var(--altezza-navbar, 6.25rem) + 3rem);
+  padding-bottom: 2.5rem;
 }
 
 /* Scritte del carosello: tutte nella stessa cella della griglia, una sopra l'altra.
    L'altezza è quella della scritta più lunga, quindi la pagina non "salta". */
 .hero-scritte {
   display: grid;
-  max-width: 40rem;
+  max-width: 44rem;
 }
 .hero-scritta {
   grid-area: 1 / 1;
-  opacity: 0;
-  transform: translateY(0.5rem);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  align-self: end;
   pointer-events: none;
 }
 .hero-scritta.attiva {
-  opacity: 1;
-  transform: none;
   pointer-events: auto;
 }
-.hero-titolo {
-  line-height: 1.15;
+/* ogni riga entra con un piccolo ritardo dopo la precedente */
+.hero-scritta > * {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
+.hero-scritta.attiva > * {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.9s;
+}
+.hero-scritta.attiva > :nth-child(2) { transition-delay: 0.12s; }
+.hero-scritta.attiva > :nth-child(3) { transition-delay: 0.24s; }
+.hero-scritta.attiva > :nth-child(4) { transition-delay: 0.36s; }
+
+.hero p {
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.45);
+}
+.hero .hero-luogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  backdrop-filter: blur(6px);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+.hero-luogo .bi-icona {
+  color: #fdba74;
+}
+.hero-titolo {
+  margin: 0 0 0.75rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+.hero-testo {
+  max-width: 36rem;
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.2rem);
+  line-height: 1.5;
+  /* niente opacity qui: la usa l'animazione delle scritte */
+  color: rgb(255 255 255 / 0.95);
+}
+.hero-scopri {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #9a3412;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  transition: background-color 0.2s, gap 0.2s;
+}
+.hero .hero-credito {
+  margin: 1rem 0 0;
+  font-size: 0.72rem;
+  /* niente opacity qui: la usa l'animazione delle scritte */
+  color: rgb(255 255 255 / 0.7);
+}
+.hero-credito a {
+  color: inherit;
+}
+.hero-scopri:hover {
+  background: #ffedd5;
+  color: #9a3412;
+  gap: 0.75rem;
+}
+
+/* ---------- Comandi: contatore, barre di avanzamento, frecce ---------- */
+.hero-comandi {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+.hero-contatore {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.hero-contatore strong {
+  font-size: 1.15rem;
+  opacity: 1;
+}
+.hero-barre {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.hero-barra {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-barra-traccia {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.3);
+  overflow: hidden;
+}
+.hero-barra-riempimento {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hero-barra.vista .hero-barra-riempimento {
+  transform: scaleX(1);
+  opacity: 0.55;
+}
+.hero-barra.attiva .hero-barra-riempimento {
+  animation: hero-avanza var(--hero-durata, 7s) linear forwards;
+}
+.hero.in-pausa .hero-barra.attiva .hero-barra-riempimento {
+  animation-play-state: paused;
+}
+@keyframes hero-avanza {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.hero-barra-nome {
+  display: block;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.hero-barra:hover .hero-barra-nome,
+.hero-barra.attiva .hero-barra-nome {
+  opacity: 1;
+}
+.hero-barra.attiva .hero-barra-nome {
+  font-weight: 700;
+}
+.hero-barra:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.hero-frecce {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+.hero-frecce button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.hero-frecce button:hover {
+  background: rgb(255 255 255 / 0.25);
+  border-color: #fff;
+}
+
+/* Tablet: i nomi sotto le barre non ci starebbero */
+@media (max-width: 991.98px) {
+  .hero-barra-nome {
+    display: none;
+  }
+  .hero-barra {
+    padding: 0;
+  }
+}
+/* Telefoni: niente frecce (si scorre col dito), barre più fitte */
+@media (max-width: 575.98px) {
+  .hero {
+    min-height: 34rem;
+  }
+  .hero-frecce {
+    display: none;
+  }
+  .hero-barre {
+    gap: 0.3rem;
+  }
+  .hero-comandi {
+    gap: 0.9rem;
+    margin-top: 1.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-scritta {
+  .hero-img,
+  .hero-scritta > * {
     transition: none;
-    transform: none;
+  }
+  .hero-img,
+  .hero-img.attiva {
+    filter: none;
+  }
+  .hero-barra.attiva .hero-barra-riempimento {
+    animation: none;
+    transform: scaleX(1);
   }
 }

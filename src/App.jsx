@@ -11,6 +11,8 @@ import { ICONE } from './data/icone.js'
 import Home from './pages/Home.jsx'
 import Eventi from './pages/Eventi.jsx'
 import Destinazioni from './pages/Destinazioni.jsx'
+// Salute non è caricata a parte: se l'app è già aperta si legge anche dopo aver perso la rete
+import Salute from './pages/Salute.jsx'
 
 // Le pagine con una mappa (Leaflet) si scaricano solo quando si aprono:
 // la Home e le altre pagine partono più leggere
@@ -46,6 +48,7 @@ export default function App() {
         <Route path="/articolo/:id" element={<Articolo />} />
         <Route path="/operatori" element={<Operatori />} />
         <Route path="/meteo" element={<Meteo />} />
+        <Route path="/salute" element={<Salute />} />
         <Route path="/come-muoversi" element={<ComeMuoversi />} />
       </Routes>
       </Suspense>

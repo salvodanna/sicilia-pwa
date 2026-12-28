@@ -9,7 +9,10 @@ import { LUOGHI, trovaLuogo, comunePiuVicino } from '../data/luoghi.js'
 //   valore      il luogo scelto { nome, provincia, lat, lon } (o null)
 //   onScegli    riceve il luogo scelto
 //   gps         mostra il pulsante "usa la mia posizione" (sceglie il comune più vicino)
-export default function CampoLocalita({ etichetta, valore, onScegli, gps = false, segnaposto = 'Scrivi un comune o una località' }) {
+//   luoghi      elenco in cui cercare (di base comuni e località; Come muoversi aggiunge porti e aeroporti)
+export default function CampoLocalita({
+  etichetta, valore, onScegli, gps = false, segnaposto = 'Scrivi un comune o una località', luoghi = LUOGHI
+}) {
   const id = useId()
   const [testo, setTesto] = useState(valore?.nome ?? '')
   const [messaggio, setMessaggio] = useState(null)
@@ -19,9 +22,9 @@ export default function CampoLocalita({ etichetta, valore, onScegli, gps = false
   useEffect(() => setTesto(valore?.nome ?? ''), [valore?.nome])
 
   const scegli = (t) => {
-    const luogo = trovaLuogo(t)
+    const luogo = trovaLuogo(t, luoghi)
     if (!luogo) {
-      setMessaggio(`Non trovo «${t.trim()}» tra i comuni e le località siciliane.`)
+      setMessaggio(`Non trovo «${t.trim()}» tra le località siciliane.`)
       return
     }
     setMessaggio(null)
@@ -31,7 +34,7 @@ export default function CampoLocalita({ etichetta, valore, onScegli, gps = false
 
   const scrivi = (t) => {
     setTesto(t)
-    if (LUOGHI.some((l) => l.nome === t)) scegli(t) // suggerimento scelto dall'elenco
+    if (luoghi.some((l) => l.nome === t)) scegli(t) // suggerimento scelto dall'elenco
   }
 
   const usaPosizione = () => {
@@ -84,7 +87,9 @@ export default function CampoLocalita({ etichetta, valore, onScegli, gps = false
           autoComplete="off"
         />
         <datalist id={`${id}-elenco`}>
-          {LUOGHI.map((l) => <option key={l.nome} value={l.nome}>{l.provincia}</option>)}
+          {luoghi.map((l) => (
+            <option key={l.nome} value={l.nome}>{l.tipo ? `${l.tipo === 'porto' ? 'Porto' : 'Aeroporto'} · ${l.provincia}` : l.provincia}</option>
+          ))}
         </datalist>
         <button type="submit" className="btn-solid theme-primary">Vai</button>
         {gps && (

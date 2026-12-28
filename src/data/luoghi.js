@@ -33,10 +33,11 @@ function normalizza(s) {
 }
 
 // Il luogo con quel nome; se non c'è, il primo che inizia così ("monr" -> Monreale)
-export function trovaLuogo(testo) {
+// `elenco` facoltativo: un altro elenco di luoghi (es. comuni + porti e aeroporti)
+export function trovaLuogo(testo, elenco = LUOGHI) {
   const t = normalizza(testo)
   if (!t) return null
-  return LUOGHI.find((l) => normalizza(l.nome) === t) ?? LUOGHI.find((l) => normalizza(l.nome).startsWith(t)) ?? null
+  return elenco.find((l) => normalizza(l.nome) === t) ?? elenco.find((l) => normalizza(l.nome).startsWith(t)) ?? null
 }
 
 // Distanza in linea d'aria, in km (formula dell'emisenoverso)

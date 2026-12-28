@@ -50,7 +50,13 @@ src/pages/        Home.jsx (+Home.css: carosello; scheda di benvenuto col logo s
                   (/articolo/:id). Mappa, Articolo e Destinazione caricate con React.lazy (Leaflet a parte)
 src/components/   Navbar (+.css, flottante a vetro), MenuPulsante (+.css: pulsante a pillola con
                   menu a tendina e spunta) usato da SwitchLingua e SwitchTema (circle-half, Chiaro/Scuro),
-                  Hero (+.css, carosello: IMMAGINI con titolo/testo per immagine),
+                  Hero (+.css, carosello: IMMAGINI con titolo, luogo, testo, meta -> pulsante "Scopri",
+                  fuoco = object-position, credito {autore, licenza, url} per le foto Commons CC BY-SA
+                  (Eolie: Carsten Steger; Marsala, Saline Ettore e Infersa: Matteo Pappadopoli);
+                  NIENTE zoom (tolto su richiesta): dissolvenza incrociata con leggera messa a fuoco;
+                  barre di avanzamento coi nomi:
+                  il cambio foto avviene a fine animazione della barra, quindi la pausa al passaggio del
+                  mouse la ferma; frecce, tasti freccia, swipe; niente cambio automatico con reduced-motion),
                   Trinacria (logo SVG originale), MetaCard, ArticoloCard,
                   SchedaEvento (+.css, scheda del pin), ZoomConCtrl (Ctrl+rotella sulla mappa),
                   FiltroCategorie, CercaVicino (Mappa: GPS o località + raggio 5-30 km),
@@ -129,7 +135,7 @@ public/data/      articoli.json (GENERATO, escluso da git)
 
 ## Info utili (menu nella navbar e nella barra in basso)
 - `MenuInfo.jsx` (+.css): voce "Info utili" (info-circle-fill) con tendina; elenco `VOCI_INFO`
-  (/meteo, /come-muoversi, /operatori). Varianti `navbar` (si apre sotto) e `barra` (5ª voce della
+  (/meteo, /come-muoversi, /salute, /operatori). Varianti `navbar` (si apre sotto) e `barra` (5ª voce della
   barra mobile, si apre verso l'alto). Testi `nav.info`, `nav.meteo(.desc)`, `nav.viaggi(.desc)`,
   `nav.operatori(.desc)` in testi.js. Navbar 768-991px: nome nascosto e link più stretti, sennò
   in tedesco gli interruttori uscivano dallo schermo.
@@ -146,6 +152,21 @@ public/data/      articoli.json (GENERATO, escluso da git)
   (`viaggi-partenza`/`viaggi-arrivo`), distanza, link Google Maps (mezzi pubblici / auto) e
   compagnie per zona: bus (`COMPAGNIE_BUS` per provincia, FlixBus oltre 80 km), treni, navi
   e aerei per le isole (`isolaDi`). Siti verificati a mano. Più avanti: scraping degli orari.
+  Porti e aeroporti sceglibili (`PORTI_AEROPORTI`: tipo, `cerca` per Google Maps, `comune` per le
+  isole, `sito`, `navette` Prestia e Comandè / Alibus); CampoLocalita riceve `luoghi` (comuni +
+  scali). Aeroporto scelto -> scheda con sito e navette; porto scelto -> sezione Nave.
+  Link agli orari (`linkOrari`): campo `orari` (pagina generale) e `orariLocalita` {comune: url}
+  (Interbus e Segesta: partenze da ogni località; Cuffaro: una pagina per tratta da Palermo).
+  AST: motore orari solo in http (porta 8080). Etna Trasporti ora rimanda a Interbus (unita),
+  Siremar a Caronte & Tourist Isole Minori. Lumia: orari nella ricerca del negozio online
+  (le pagine per località mostrano solo le fermate). FlixBus: nessuna pagina orari.
+- Salute ed emergenze (`Salute.jsx` + .css, `src/data/salute.js`, /salute): 112 (NUE attivo in
+  tutta la Sicilia), 1530 Guardia Costiera, Centro antiveleni Niguarda; guardia medica (notti e
+  festivi) e guardia medica turistica estiva (sedi pubblicate ogni anno dalle 9 ASP, link in `ASP`);
+  farmacie di turno (consigli senza rete + farmaciediturno.org, Federfarma, Google Maps).
+  Testi tutti nel codice e pagina importata SENZA lazy: se l'app è già aperta si legge anche
+  dopo aver perso la rete. Offline vero (app chiusa) solo con `CACHE_OFFLINE = true`.
+  Il 116117 in Sicilia è ancora sperimentale (2026): non indicato.
 
 ## Scelte già discusse (non riproporre)
 - Lingue: IT (default), EN, FR, DE. `src/i18n/testi.js` (chiavi per lingua, ripiego sull'italiano)
