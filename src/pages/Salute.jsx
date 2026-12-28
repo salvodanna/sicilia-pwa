@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import FotoTestata from '../components/FotoTestata.jsx'
 import Icona from '../components/Icona.jsx'
 import { ICONE } from '../data/icone.js'
 import { NUMERI, ASP, FARMACIE_ONLINE, cercaSuMappa } from '../data/salute.js'
@@ -40,7 +41,8 @@ export default function Salute() {
 
   return (
     <main className="pagina-meteo pagina-salute">
-      <header className="meteo-testata salute-testata">
+      <header className="meteo-testata salute-testata con-foto">
+        <FotoTestata sezione="salute" />
         <div className="container">
           <p className="meteo-occhiello"><Icona svg={ICONE.info} /> Info utili</p>
           <h1 className="meteo-titolo">Salute ed emergenze</h1>

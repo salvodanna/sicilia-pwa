@@ -3,6 +3,7 @@ import { useBandi } from '../hooks/useBandi.js'
 import { useStatoSessione } from '../hooks/useStatoSessione.js'
 import ConsoleFiltri from '../components/ConsoleFiltri.jsx'
 import BandoCard from '../components/BandoCard.jsx'
+import FotoTestata from '../components/FotoTestata.jsx'
 import Icona from '../components/Icona.jsx'
 import { ICONE } from '../data/icone.js'
 import { SETTORI, statoBando, GIORNI_IN_SCADENZA } from '../data/bandi.js'
@@ -69,7 +70,8 @@ export default function Operatori() {
 
   return (
     <main className="area-operatori">
-      <header className="operatori-testata">
+      <header className="operatori-testata con-foto">
+        <FotoTestata sezione="operatori" />
         <div className="container">
           <p className="operatori-occhiello"><Icona svg={ICONE.operatori} /> Area operatori</p>
           <h1 className="operatori-titolo">Bandi e opportunità per il turismo in Sicilia</h1>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Tooltip } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import CampoLocalita from '../components/CampoLocalita.jsx'
+import FotoTestata from '../components/FotoTestata.jsx'
 import Icona from '../components/Icona.jsx'
 import { ICONE, ICONE_CIELO } from '../data/icone.js'
 import { trovaLuogo } from '../data/luoghi.js'
@@ -44,7 +45,8 @@ function isoGiorno(scarto) {
 export default function Meteo() {
   return (
     <main className="pagina-meteo">
-      <header className="meteo-testata">
+      <header className="meteo-testata con-foto">
+        <FotoTestata sezione="meteo" />
         <div className="container">
           <p className="meteo-occhiello"><Icona svg={ICONE.info} /> Info utili</p>
           <h1 className="meteo-titolo">Meteo e vento</h1>

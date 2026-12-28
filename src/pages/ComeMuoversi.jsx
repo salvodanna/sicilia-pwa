@@ -1,4 +1,5 @@
 import CampoLocalita from '../components/CampoLocalita.jsx'
+import FotoTestata from '../components/FotoTestata.jsx'
 import Icona from '../components/Icona.jsx'
 import { ICONE } from '../data/icone.js'
 import { distanzaKm, LUOGHI } from '../data/luoghi.js'
@@ -56,7 +57,8 @@ export default function ComeMuoversi() {
 
   return (
     <main className="pagina-meteo pagina-viaggi">
-      <header className="meteo-testata viaggi-testata">
+      <header className="meteo-testata viaggi-testata con-foto">
+        <FotoTestata sezione="viaggi" />
         <div className="container">
           <p className="meteo-occhiello"><Icona svg={ICONE.info} /> Info utili</p>
           <h1 className="meteo-titolo">Come muoversi</h1>

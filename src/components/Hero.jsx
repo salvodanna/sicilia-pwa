@@ -14,6 +14,11 @@ import foto5 from '/src/assets/hero/stukiss-temple-7491330_1920.webp'
 import foto6 from '/src/assets/hero/marsala-saline-infersa.webp'
 import foto7 from '/src/assets/hero/tiburi-volcanic-4729279_1920.webp'
 import foto8 from '/src/assets/hero/ahmetyuksek-badlands-10572441_1920.webp'
+import fotoCatania from '/src/assets/hero/catania-piazza-duomo.webp'
+import fotoSiracusa from '/src/assets/hero/siracusa-ortigia.webp'
+import fotoErice from '/src/assets/hero/erice-castello.webp'
+import fotoPantelleria from '/src/assets/hero/pantelleria-arco-elefante.webp'
+import fotoTaormina from '/src/assets/hero/taormina-isola-bella.webp'
 
 // 2) Elenca le immagini, ciascuna con la SUA scritta:
 //    - titolo: la frase grande
@@ -43,6 +48,19 @@ const IMMAGINI = [
     descrizione: 'Decorazioni barocche scolpite in una chiesa di Palermo'
   },
   {
+    src: fotoTaormina,
+    titolo: 'Taormina',
+    luogo: 'Riviera ionica',
+    testo: 'Il Teatro Antico con l’Etna sullo sfondo e, giù in basso, l’Isola Bella: la perla dello Ionio.',
+    meta: 'taormina',
+    descrizione: 'La baia dell’Isola Bella a Taormina vista dall’alto',
+    credito: {
+      autore: 'Diego Delso',
+      licenza: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Costa_de_Taormina,_Sicilia,_Italia,_2025-04-06,_DD_19.jpg'
+    }
+  },
+  {
     src: foto3,
     titolo: 'Isole Eolie',
     luogo: 'Provincia di Messina',
@@ -54,6 +72,32 @@ const IMMAGINI = [
       autore: 'Carsten Steger',
       licenza: 'CC BY-SA 4.0',
       url: 'https://commons.wikimedia.org/wiki/File:Aerial_image_of_Stromboli_and_Strombolicchio_(view_from_the_northeast).jpg'
+    }
+  },
+  {
+    src: fotoCatania,
+    titolo: 'Catania',
+    luogo: 'Ai piedi dell’Etna',
+    testo: 'Il Liotru, l’elefante di pietra lavica, veglia sul Duomo di Sant’Agata: barocco bianco e nero, mercati e mare.',
+    meta: 'catania',
+    descrizione: 'Piazza Duomo a Catania con la Cattedrale di Sant’Agata e la Fontana dell’Elefante',
+    credito: {
+      autore: 'Luca Aless',
+      licenza: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Catania_-_Piazza_Duomo_03.jpg'
+    }
+  },
+  {
+    src: fotoSiracusa,
+    titolo: 'Siracusa',
+    luogo: 'Isola di Ortigia',
+    testo: 'Ortigia sul mare: la Fonte Aretusa, il Duomo nato da un tempio greco e il Teatro della Neapolis.',
+    meta: 'siracusa',
+    descrizione: 'Il lungomare di Levante di Ortigia, a Siracusa, sul mare limpido',
+    credito: {
+      autore: 'Ввласенко',
+      licenza: 'CC BY-SA 3.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Lungomare_di_Levante_Ortigia._Syracuse,_Italy.jpg'
     }
   },
   {
@@ -74,6 +118,20 @@ const IMMAGINI = [
     descrizione: 'Il Tempio della Concordia nella Valle dei Templi'
   },
   {
+    src: fotoErice,
+    titolo: 'Erice',
+    luogo: 'Monte Erice · Trapani',
+    testo: 'Il borgo medievale in cima al monte, il Castello di Venere e una vista che arriva fino alle Egadi.',
+    meta: 'erice',
+    descrizione: 'Il Castello di Venere a Erice illuminato dal sole del tramonto',
+    fuoco: '50% 35%',
+    credito: {
+      autore: 'xorge',
+      licenza: 'CC BY-SA 2.0',
+      url: 'https://commons.wikimedia.org/wiki/File:6_erice_(35)_(12880685424).jpg'
+    }
+  },
+  {
     src: foto6,
     titolo: 'Marsala',
     luogo: 'Provincia di Trapani',
@@ -85,6 +143,19 @@ const IMMAGINI = [
       autore: 'Matteo Pappadopoli',
       licenza: 'CC BY-SA 4.0',
       url: 'https://commons.wikimedia.org/wiki/File:B3A3580.jpg'
+    }
+  },
+  {
+    src: fotoPantelleria,
+    titolo: 'Pantelleria',
+    luogo: 'Tra Sicilia e Africa',
+    testo: 'L’isola nera: dammusi, capperi, passito e l’Arco dell’Elefante, scolpito nella lava a picco sul mare.',
+    descrizione: 'L’Arco dell’Elefante a Pantelleria, con fiori selvatici in primo piano',
+    fuoco: '70% 50%',
+    credito: {
+      autore: 'Nathill2512',
+      licenza: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Arco_dell%27Elefante.jpg'
     }
   },
   {
@@ -213,6 +284,7 @@ export default function Hero() {
                   className={`hero-barra ${i === attiva ? 'attiva' : ''} ${i < attiva ? 'vista' : ''}`}
                   aria-label={`Immagine ${i + 1} di ${n}: ${img.titolo}. ${img.descrizione}`}
                   aria-current={i === attiva}
+                  title={img.titolo}
                   onClick={() => vai(i)}
                 >
                   <span className="hero-barra-traccia">

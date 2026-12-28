@@ -257,8 +257,9 @@
   border-color: #fff;
 }
 
-/* Tablet: i nomi sotto le barre non ci starebbero */
-@media (max-width: 991.98px) {
+/* Con 13 foto i nomi sotto le barre ci stanno solo sugli schermi larghi
+   (altrimenti resta il nome come tooltip e il titolo grande della foto) */
+@media (max-width: 1399.98px) {
   .hero-barra-nome {
     display: none;
   }

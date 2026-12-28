@@ -52,7 +52,9 @@ src/components/   Navbar (+.css, flottante a vetro), MenuPulsante (+.css: pulsan
                   menu a tendina e spunta) usato da SwitchLingua e SwitchTema (circle-half, Chiaro/Scuro),
                   Hero (+.css, carosello: IMMAGINI con titolo, luogo, testo, meta -> pulsante "Scopri",
                   fuoco = object-position, credito {autore, licenza, url} per le foto Commons CC BY-SA
-                  (Eolie: Carsten Steger; Marsala, Saline Ettore e Infersa: Matteo Pappadopoli);
+                  (13 foto: Etna, Palermo, Taormina, Eolie, Catania, Siracusa, Ragusa, Agrigento, Erice,
+                  Marsala, Pantelleria, Alcantara, Calanchi; quelle da Commons hanno il credito);
+                  nomi sotto le barre solo da 1400px (sotto: tooltip);
                   NIENTE zoom (tolto su richiesta): dissolvenza incrociata con leggera messa a fuoco;
                   barre di avanzamento coi nomi:
                   il cambio foto avviene a fine animazione della barra, quindi la pausa al passaggio del
@@ -139,6 +141,10 @@ public/data/      articoli.json (GENERATO, escluso da git)
   barra mobile, si apre verso l'alto). Testi `nav.info`, `nav.meteo(.desc)`, `nav.viaggi(.desc)`,
   `nav.operatori(.desc)` in testi.js. Navbar 768-991px: nome nascosto e link più stretti, sennò
   in tedesco gli interruttori uscivano dallo schermo.
+- Testate con foto: `FotoTestata.jsx` + `src/data/fotoSezioni.js` (foto in src/assets/sezioni/,
+  Commons con credito nell'angolo): aliscafo (Come muoversi), kitesurf (Meteo), torretta del
+  bagnino (Salute), terrazza a Salina (Operatori). Classe `con-foto` sull'header; velo nel colore
+  della pagina con `--testata-rgb` (regole in index.css).
 - `ScrollInCima.jsx` (in App.jsx): cambiando pagina si torna in cima, tranne col tasto Indietro (POP).
 - `CampoLocalita.jsx`: campo con suggerimenti dei comuni (LUOGHI) + GPS opzionale (comune più vicino, max 25 km).
 - Meteo (`Meteo.jsx` + .css, `src/data/meteo.js`): Open-Meteo (gratis, senza chiave, CC BY 4.0
