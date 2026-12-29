@@ -16,6 +16,14 @@
           'data-bs-theme',
           localStorage.getItem('sicilia-tema') === 'dark' ? 'dark' : 'light'
         )
+        // ...e le scelte del pannello Accessibilità (stesse regole di src/data/accessibilita.js)
+        var a = JSON.parse(localStorage.getItem('sicilia-accessibilita') || '{}')
+        var h = document.documentElement
+        if (a.testo > 0) h.setAttribute('data-testo', a.testo)
+        if (a.contrasto) h.setAttribute('data-contrasto', 'alto')
+        if (a.link) h.setAttribute('data-link', 'sottolineati')
+        if (a.leggibile) h.setAttribute('data-carattere', 'leggibile')
+        if (a.colori) h.setAttribute('data-colori', a.colori)
       } catch (e) {}
     </script>
     <!-- Schermata di avvio dell'app INSTALLATA (display-mode: standalone): logo e nome
@@ -59,6 +67,20 @@
       <img src="/src/assets/logo/logo-navbar.png" alt="" width="256" height="256" />
       <p>SiciliaTurismo</p>
     </div>
+    <!-- Filtri per chi distingue male i colori (pannello Accessibilità, data-colori su <html>):
+         correzione "daltonize" (simulazione di Machado et al. 2009, errore spostato sui colori
+         che si vedono bene). Calcolati con numpy, vedi src/data/accessibilita.js -->
+    <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+      <filter id="filtro-protanopia" color-interpolation-filters="linearRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0.4789 0.4769 0.0442 0 0  0.5973 -0.6887 1.0914 0 0  0 0 0 1 0" />
+      </filter>
+      <filter id="filtro-deuteranopia" color-interpolation-filters="linearRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0.1628 0.7250 0.1122 0 0  0.4547 -0.6454 1.1907 0 0  0 0 0 1 0" />
+      </filter>
+      <filter id="filtro-tritanopia" color-interpolation-filters="linearRGB">
+        <feColorMatrix type="matrix" values="0.9967 -0.4840 0.4873 0 0  -0.0033 0.5160 0.4873 0 0  0 0 1 0 0  0 0 0 1 0" />
+      </filter>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

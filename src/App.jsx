@@ -7,6 +7,7 @@ import ScrollInCima from './components/ScrollInCima.jsx'
 import BarraMobile from './components/BarraMobile.jsx'
 import logoRegione from './assets/hero/logo-regione.png'
 import Icona from './components/Icona.jsx'
+import Accessibilita from './components/Accessibilita.jsx'
 import { ICONE } from './data/icone.js'
 import Home from './pages/Home.jsx'
 import Eventi from './pages/Eventi.jsx'
@@ -82,6 +83,8 @@ export default function App() {
           </div>
 
           <div className="footer-crediti">
+            {/* pannello Accessibilità: testo più grande, alto contrasto, link, carattere, colori */}
+            <div className="mb-3"><Accessibilita /></div>
             <span className="footer-nome">SiciliaTurismo · PWA</span>
             <p className="text-xs mb-0">{t('footer.mappa')}</p>
           </div>

@@ -195,6 +195,15 @@ public/data/      articoli.json (GENERATO, escluso da git)
   Link con icona Bootstrap solo da 1200px in su (sui tablet non ci starebbero, in tedesco);
   elenco unico `VOCI_MENU` in BarraMobile.jsx, usato anche dalla navbar.
 - Footer: `padding-block: 3.5rem` in index.css (non le classi py-*).
+- Accessibilità (pulsante nel footer, `Accessibilita.jsx` + .css, `useAccessibilita.js`): finestra
+  `<dialog>` nativa (createPortal su body, fuori dal footer). Scelte in localStorage
+  `sicilia-accessibilita`, applicate come attributi su `<html>` (anche da index.html prima di React):
+  `data-testo` 1-3 (115/130/150%: il sito è in rem), `data-contrasto="alto"`, `data-link="sottolineati"`,
+  `data-carattere="leggibile"` (Atkinson Hyperlegible, @fontsource, OFL), `data-colori`
+  protanopia/deuteranopia/tritanopia (filtri SVG feColorMatrix "daltonize" in index.html) o grigi.
+  Il filtro sta sulla radice: su altri elementi navbar e barra in basso (fixed) non resterebbero ferme.
+  Testo al 130-150% sui telefoni: nome nella navbar nascosto. Nelle griglie usare
+  `minmax(min(Xrem, 100%), 1fr)`, sennò col testo grande escono dallo schermo. Testi `a11y.*` in 4 lingue.
 - Footer: intestazione `<address class="footer-intestazione">` (stemma | Regione Siciliana, Assessorato
   del Turismo, dello Sport e dello Spettacolo, Via Notarbartolo 9, 90141 Palermo,
   assessore.turismo@regione.sicilia.it: dal sito regione.sicilia.it), sotto una linea e i crediti. Lo stemma non è più nella navbar.

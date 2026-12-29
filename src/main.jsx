@@ -6,6 +6,9 @@ import '@fontsource-variable/nunito-sans'
 import '@fontsource-variable/urbanist'
 import '@fontsource/dm-serif-display'
 import '@fontsource-variable/dm-sans'
+// carattere ad alta leggibilità (pannello Accessibilità): si scarica solo quando si attiva
+import '@fontsource/atkinson-hyperlegible/400.css'
+import '@fontsource/atkinson-hyperlegible/700.css'
 import './index.css'
 
 // Bootstrap 6: CSS

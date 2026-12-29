@@ -564,8 +564,11 @@ body::before {
 
 /* Pannello "Eventi vicino a te" sopra la mappa */
 .cerca-vicino-form {
-  flex: 1 1 18rem;
+  flex: 1 1 min(18rem, 100%);
   max-width: 28rem;
+}
+.cerca-vicino .btn-solid {
+  white-space: normal; /* col testo molto grande (Accessibilità) va a capo invece di sbordare */
 }
 .cerca-vicino .icona svg {
   display: block;

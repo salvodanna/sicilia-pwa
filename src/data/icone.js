@@ -60,6 +60,8 @@ import orologio from 'bootstrap-icons/icons/clock-fill.svg?raw'
 import senzaRete from 'bootstrap-icons/icons/wifi-off.svg?raw'
 import avviso from 'bootstrap-icons/icons/exclamation-triangle-fill.svg?raw'
 import europa from 'bootstrap-icons/icons/globe-europe-africa.svg?raw'
+// accessibilità (footer)
+import accessibilita from 'bootstrap-icons/icons/universal-access-circle.svg?raw'
 // condizioni del cielo (codici WMO di Open-Meteo, vedi meteo.js)
 import cieloSereno from 'bootstrap-icons/icons/sun-fill.svg?raw'
 import cieloNuvole from 'bootstrap-icons/icons/cloud-fill.svg?raw'
@@ -89,7 +91,8 @@ export const ICONE = {
   condividi, calendarioAggiungi, google, apple, scarica, copiato, indicazioni, operatori,
   info, meteo, vento, freccia, onde, termometro, goccia, alba, tramonto, salvagente,
   bus, treno, aereo, nave, auto, scambia, percorso, posizione,
-  salute, telefono, ospedale, farmacia, orologio, senzaRete, avviso, europa
+  salute, telefono, ospedale, farmacia, orologio, senzaRete, avviso, europa,
+  accessibilita
 }
 
 export const ICONE_CIELO = {
