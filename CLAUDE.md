@@ -147,6 +147,12 @@ public/data/      articoli.json (GENERATO, escluso da git)
   della pagina con `--testata-rgb` (regole in index.css).
 - `ScrollInCima.jsx` (in App.jsx): cambiando pagina si torna in cima, tranne col tasto Indietro (POP).
 - `CampoLocalita.jsx`: campo con suggerimenti dei comuni (LUOGHI) + GPS opzionale (comune più vicino, max 25 km).
+- Posizione dell'utente: `src/data/posizione.js` (`chiediPosizione`, `messaggioPosizione`), usato da
+  CercaVicino e CampoLocalita. Due tentativi: prima approssimata (10 s, accetta quella di 10 min fa),
+  se va in timeout di nuovo col GPS (enableHighAccuracy, 25 s): nella PWA installata la prima a volte
+  non arrivava mai. Se il permesso è già negato (Permissions API) si avvisa subito; nell'app installata
+  i messaggi indicano le impostazioni del telefono. "Vicino a te" anche in Eventi (`eventi-centro`,
+  `eventi-raggio`): solo articoli con coordinate dentro il raggio, dal più vicino, insieme agli altri filtri.
 - Meteo (`Meteo.jsx` + .css, `src/data/meteo.js`): Open-Meteo (gratis, senza chiave, CC BY 4.0
   da citare): previsioni per località (ora, mare, sole, 7 giorni; `meteo-luogo` in sessionStorage)
   e "Vento e mare": 21 spiagge in `SPIAGGE` con `esposizione` (gradi verso cui guarda il mare),

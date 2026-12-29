@@ -1,0 +1,44 @@
+Copyright (c) 2026 Salvatore D'Anna. Tutti i diritti riservati.
+Copyright (c) 2026 Salvatore D'Anna. All rights reserved.
+
+ITALIANO
+
+Il codice sorgente, la grafica, il logo e i testi originali di SiciliaTurismo
+contenuti in questo repository sono di proprietà dell'autore e sono protetti
+dalla legge sul diritto d'autore (Legge 22 aprile 1941, n. 633).
+
+La pubblicazione del repository serve solo a consultarlo. Senza
+l'autorizzazione scritta dell'autore non è permesso copiare, modificare,
+distribuire, pubblicare, concedere in licenza o vendere il software, in tutto
+o in parte, né creare opere derivate.
+
+Materiali di terzi esclusi: restano soggetti alle rispettive licenze. Sono:
+- fotografie da Wikimedia Commons, con autore e licenza indicati nell'app e in
+  src/data/fotoMete.json, src/data/fotoSezioni.js e src/components/Hero.jsx;
+- la carta "Siciliae Veteris Typus" di Abraham Ortelius (pubblico dominio);
+- lo stemma della Regione Siciliana;
+- le librerie open source elencate in package.json (React, Bootstrap,
+  Bootstrap Icons, Leaflet e altre), ciascuna con la propria licenza;
+- titoli, anteprime e immagini degli articoli, che appartengono alle testate
+  e ai siti di origine;
+- i dati di OpenStreetMap e di Open-Meteo, secondo le rispettive licenze.
+
+IL SOFTWARE È FORNITO "COSÌ COM'È", SENZA GARANZIE DI ALCUN TIPO.
+
+
+ENGLISH
+
+The source code, graphics, logo and original texts of SiciliaTurismo in this
+repository are the property of the author and are protected by copyright law.
+
+This repository is published for viewing only. Without the author's prior
+written permission, no one may copy, modify, distribute, publish, sublicense
+or sell the software, in whole or in part, or create derivative works.
+
+Third-party materials are excluded and remain under their own licences:
+Wikimedia Commons photographs (credited in the app), the Ortelius map (public
+domain), the coat of arms of the Regione Siciliana, the open-source libraries
+listed in package.json, article content belonging to the original publishers,
+and data from OpenStreetMap and Open-Meteo.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

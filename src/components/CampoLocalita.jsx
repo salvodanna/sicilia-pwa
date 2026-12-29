@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import Icona from './Icona.jsx'
 import { ICONE } from '../data/icone.js'
 import { LUOGHI, trovaLuogo, comunePiuVicino } from '../data/luoghi.js'
+import { chiediPosizione, messaggioPosizione } from '../data/posizione.js'
 
 // Campo per scegliere un comune o una località siciliana (elenco di luoghi.js, niente
 // servizi esterni). Si conferma con Invio, con il pulsante o scegliendo un suggerimento.
@@ -37,32 +38,24 @@ export default function CampoLocalita({
     if (luoghi.some((l) => l.nome === t)) scegli(t) // suggerimento scelto dall'elenco
   }
 
-  const usaPosizione = () => {
-    if (!('geolocation' in navigator) || !window.isSecureContext) {
-      setMessaggio('Questo browser non può condividere la posizione qui. Scrivi una località.')
-      return
-    }
+  const usaPosizione = async () => {
+    setMessaggio(null)
     setCercando(true)
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setCercando(false)
-        const vicino = comunePiuVicino({ lat: coords.latitude, lon: coords.longitude })
-        // oltre 25 km dal comune più vicino si è fuori dalla Sicilia (o in mare aperto)
-        const luogo = vicino && vicino.km <= 25 && trovaLuogo(vicino.nome)
-        if (luogo) {
-          setMessaggio(null)
-          setTesto(luogo.nome)
-          onScegli(luogo)
-        } else {
-          setMessaggio('Sembra che tu non sia in Sicilia: scrivi una località.')
-        }
-      },
-      () => {
-        setCercando(false)
-        setMessaggio('Non è stato possibile trovare la posizione: scrivi una località.')
-      },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60 * 1000 }
-    )
+    try {
+      const vicino = comunePiuVicino(await chiediPosizione())
+      // oltre 25 km dal comune più vicino si è fuori dalla Sicilia (o in mare aperto)
+      const luogo = vicino && vicino.km <= 25 && trovaLuogo(vicino.nome)
+      if (luogo) {
+        setTesto(luogo.nome)
+        onScegli(luogo)
+      } else {
+        setMessaggio('Sembra che tu non sia in Sicilia: scrivi una località.')
+      }
+    } catch (e) {
+      setMessaggio(messaggioPosizione(e))
+    } finally {
+      setCercando(false)
+    }
   }
 
   return (

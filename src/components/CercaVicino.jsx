@@ -3,17 +3,11 @@ import iconaPosizione from 'bootstrap-icons/icons/crosshair.svg?raw'
 import Icona from './Icona.jsx'
 import { ICONE } from '../data/icone.js'
 import { LUOGHI, trovaLuogo, comunePiuVicino } from '../data/luoghi.js'
+import { chiediPosizione, messaggioPosizione } from '../data/posizione.js'
 
 export const RAGGI = [5, 10, 15, 20, 25, 30]
 
-// Messaggi per gli errori della geolocalizzazione (codici dello standard del browser)
-const ERRORI_GPS = {
-  1: 'Hai negato il permesso alla posizione. Puoi riattivarlo dalle impostazioni del sito nel browser, oppure scrivere una località.',
-  2: 'Il dispositivo non riesce a capire dove ti trovi. Riprova all\'aperto o scrivi una località.',
-  3: 'La posizione ci sta mettendo troppo. Riprova o scrivi una località.'
-}
-
-// Pannello sopra la mappa: "usa la mia posizione" oppure una località scritta a mano,
+// Pannello sopra la mappa (e sopra gli eventi): "usa la mia posizione" oppure una località scritta a mano,
 // più la scelta del raggio. Non salva la posizione: resta solo nella pagina aperta.
 // centro = { lat, lon, nome, gps } oppure null
 export default function CercaVicino({ centro, raggio, onCentro, onRaggio }) {
@@ -21,28 +15,19 @@ export default function CercaVicino({ centro, raggio, onCentro, onRaggio }) {
   const [cercando, setCercando] = useState(false)
   const [messaggio, setMessaggio] = useState(null)
 
-  const usaPosizione = () => {
+  const usaPosizione = async () => {
     setMessaggio(null)
-    // La geolocalizzazione funziona solo su https (GitHub Pages) o su localhost
-    if (!('geolocation' in navigator) || !window.isSecureContext) {
-      setMessaggio('Questo browser non può condividere la posizione qui. Scrivi una località.')
-      return
+    setCercando('rete')
+    try {
+      const punto = await chiediPosizione(setCercando)
+      const vicino = comunePiuVicino(punto)
+      setTesto('')
+      onCentro({ lat: punto.lat, lon: punto.lon, gps: true, nome: 'la tua posizione', vicinoA: vicino })
+    } catch (e) {
+      setMessaggio(messaggioPosizione(e))
+    } finally {
+      setCercando(false)
     }
-    setCercando(true)
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setCercando(false)
-        const punto = { lat: coords.latitude, lon: coords.longitude }
-        const vicino = comunePiuVicino(punto)
-        setTesto('')
-        onCentro({ ...punto, gps: true, nome: 'la tua posizione', vicinoA: vicino })
-      },
-      (err) => {
-        setCercando(false)
-        setMessaggio(ERRORI_GPS[err.code] ?? 'Non è stato possibile trovare la posizione.')
-      },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60 * 1000 }
-    )
   }
 
   const scegli = (valore) => {
@@ -86,7 +71,7 @@ export default function CercaVicino({ centro, raggio, onCentro, onRaggio }) {
             disabled={cercando}
           >
             <span className="icona" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconaPosizione }} />
-            {cercando ? 'Cerco la posizione…' : 'Usa la mia posizione'}
+            {cercando === 'gps' ? 'Cerco col GPS…' : cercando ? 'Cerco la posizione…' : 'Usa la mia posizione'}
           </button>
 
           <span className="fg-secondary">oppure</span>

@@ -6,6 +6,8 @@ import ArticoloCard from '../components/ArticoloCard.jsx'
 import FiltroPeriodo, { NotaPeriodo } from '../components/FiltroPeriodo.jsx'
 import FiltroTema from '../components/FiltroTema.jsx'
 import ConsoleFiltri from '../components/ConsoleFiltri.jsx'
+import CercaVicino from '../components/CercaVicino.jsx'
+import { distanzaKm, testoDistanza } from '../data/luoghi.js'
 import { PERIODO_INIZIALE, intervalloPeriodo, nelPeriodo } from '../data/quando.js'
 
 const ARTICOLI_PER_PAGINA = 24
@@ -18,6 +20,9 @@ export default function Eventi() {
   const [periodo, setPeriodo] = useStatoSessione('eventi-periodo', PERIODO_INIZIALE)
   const [comune, setComune] = useStatoSessione('eventi-comune', 'Tutti')
   const [quanti, setQuanti] = useStatoSessione('eventi-quanti', ARTICOLI_PER_PAGINA)
+  // "Vicino a te": come nella Mappa (posizione o località + raggio), solo nella scheda aperta
+  const [centro, setCentro] = useStatoSessione('eventi-centro', null) // { lat, lon, nome, gps }
+  const [raggio, setRaggio] = useStatoSessione('eventi-raggio', 15)
 
   // ...e anche il punto della pagina in cui si era
   useRipristinaScroll('eventi-scroll', Boolean(dati))
@@ -43,7 +48,7 @@ export default function Eventi() {
   // Gli articoli "in evidenza" (es. Visit Sicily) stanno in cima; per il resto l'ordine
   // resta quello del file, dal più recente (sort di JavaScript non cambia l'ordine dei pari)
   // Filtro per data: gli articoli senza data restano sempre (vedi nelPeriodo in quando.js)
-  const filtrati = useMemo(() => {
+  const perFiltri = useMemo(() => {
     const intervallo = intervalloPeriodo(periodo)
     return articoli
       .filter(
@@ -55,6 +60,27 @@ export default function Eventi() {
       )
       .sort((a, b) => Boolean(b.in_evidenza) - Boolean(a.in_evidenza))
   }, [articoli, tema, provincia, comune, periodo])
+
+  // Con "Vicino a te" attivo restano solo gli articoli con un luogo dentro il raggio,
+  // dal più vicino (a pari distanza vale l'ordine di prima). Gli altri si contano per il
+  // messaggio "il più vicino è a ... km".
+  const { filtrati, piuVicino } = useMemo(() => {
+    if (!centro) return { filtrati: perFiltri.map((a) => ({ a })), piuVicino: null }
+    const conKm = perFiltri
+      .filter((a) => a.lat != null)
+      .map((a) => ({ a, km: distanzaKm(centro, a) }))
+      .sort((x, y) => x.km - y.km)
+    return { filtrati: conKm.filter((x) => x.km <= raggio), piuVicino: conKm[0] ?? null }
+  }, [perFiltri, centro, raggio])
+
+  const cambiaCentro = (c) => {
+    setCentro(c)
+    setQuanti(ARTICOLI_PER_PAGINA)
+  }
+  const cambiaRaggio = (km) => {
+    setRaggio(km)
+    setQuanti(ARTICOLI_PER_PAGINA)
+  }
 
   const cambiaFiltro = (fn) => (valore) => {
     fn(valore)
@@ -141,13 +167,37 @@ export default function Eventi() {
             </ConsoleFiltri>
           </div>
 
+          <CercaVicino centro={centro} raggio={raggio} onCentro={cambiaCentro} onRaggio={cambiaRaggio} />
+
+          {centro && (
+            <div className="mb-5" aria-live="polite">
+              <h2 className="text-2xl fw-bold mb-1">
+                {filtrati.length > 0
+                  ? `${filtrati.length} ${filtrati.length === 1 ? 'evento' : 'eventi'} entro ${raggio} km`
+                  : `Nessun evento entro ${raggio} km`}
+              </h2>
+              <p className="fg-secondary mb-0">
+                Da {centro.gps ? 'la tua posizione' : centro.nome}
+                {centro.gps && centro.vicinoA && (
+                  <> ({centro.vicinoA.km < 2 ? 'a ' : 'vicino a '}{centro.vicinoA.nome})</>
+                )}
+                , dal più vicino.
+                {filtrati.length === 0 && piuVicino && (
+                  <> Il più vicino è {testoDistanza(piuVicino.km)}, a {piuVicino.a.luogo}: prova un raggio più ampio
+                  {attivi > 0 && ' o togli qualche filtro'}.</>
+                )}
+                {centro.gps && centro.vicinoA?.km > 40 && <> Sembra che tu sia lontano dalla Sicilia.</>}
+              </p>
+            </div>
+          )}
+
           {filtrati.length === 0 ? (
-            <p className="text-lg">Nessuna notizia per questo filtro.</p>
+            !centro && <p className="text-lg">Nessuna notizia per questo filtro.</p>
           ) : (
             <div className="row g-4">
-              {filtrati.slice(0, quanti).map((a) => (
+              {filtrati.slice(0, quanti).map(({ a, km }) => (
                 <div key={a.id} className="col-12 md:col-6 lg:col-4">
-                  <ArticoloCard articolo={a} />
+                  <ArticoloCard articolo={a} distanza={km} />
                 </div>
               ))}
             </div>
